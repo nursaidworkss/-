@@ -134,7 +134,7 @@
     constructor(canvas) {
       const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: "high-performance" });
       if (!gl) throw new Error("no webgl2");
-      this.gl = gl; this.cv = canvas; this.tex = {}; this.bg = [.55, .01, .03];
+      this.gl = gl; this.cv = canvas; this.tex = {}; this.sh = 1; this.bg = [.55, .01, .03];
       const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
       const p = this.p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
       ["aP", "aN", "aU"].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
@@ -158,6 +158,7 @@
       const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       return t;
     }
+    drop(id) { if (this.tex[id]) { this.gl.deleteTexture(this.tex[id]); delete this.tex[id]; } }
     begin() {
       const gl = this.gl, dpr = min(devicePixelRatio || 1, 2), w = this.cv.clientWidth, h = this.cv.clientHeight, W = Math.round(w * dpr), H = Math.round(h * dpr);
       if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
@@ -172,7 +173,7 @@
     }
     // тень на фоне: полуразмеры hx, hy и размытие b
     shadow(G, x, y, hx, hy, b, a) {
-      if (a <= .005 || hx <= 0) return; const gl = this.gl;
+      a *= this.sh; if (a <= .005 || hx <= 0) return; const gl = this.gl;
       gl.depthMask(false); gl.uniform4f(this.u.uS, hx, hy, b, 0); gl.uniform1f(this.u.uA, a);
       // квадрат 1×1 растягиваем в шейдере через локальные координаты, поэтому рисуем полигон нужного размера
       const k = [hx + b * 2, hy + b * 2]; this.quadSized(chain(T(.16, -.3, 0), G, T(x, y, -.75)), k); gl.depthMask(true);
@@ -187,23 +188,26 @@
 
     /* ---------- Планка: rows = [[id, id, …], …] ---------- */
     tubes(G, rows, a, o = {}) {
-      const r = .34, gap = .7, n = rows.length, at = o.at || (() => 1), k = [];
+      const r = .34, gap = .7, n = rows.length, at = o.at || (() => 1), q = o.x || 0, k = [];
       rows.forEach((row, j) => {
-        const y = ((n - 1) / 2 - j) * gap, dir = j % 2 && !o.right ? 1 : -1, x0 = (o.shift ? o.shift[j] || 0 : 0);
+        const y = ((n - 1) / 2 - j) * gap * (1 + q * .7), dir = j % 2 && !o.right ? 1 : -1, x0 = (o.shift ? o.shift[j] || 0 : 0);
         row.forEach((id, i) => {
           const order = dir < 0 ? i : row.length - 1 - i, t = clamp((a * (1 + (row.length + n) * .09) - order * .09 - j * .09)), e = outExpo(t) * at(j, i);
           const x = (i - (row.length - 1) / 2) + x0 + (1 - e) * dir * -1 * (9 + order * 1.2);
-          k.push({ id, x, y, e, spin: (1 - e) * dir * 7 + (o.spin || 0), z: (1 - e) * 1.4, last: i === row.length - 1, first: i === 0 });
+          k.push({ id, x: x + (i - (row.length - 1) / 2) * q * .34, y, e, spin: (1 - e) * dir * 7 + (o.spin || 0) + q * (i % 2 ? .5 : -.5), z: (1 - e) * 1.4 + q * ((i + j) % 2 ? .55 : -.15), cut: q > .02, last: i === row.length - 1, first: i === 0 });
         });
         const e = clamp(a * 1.4); this.shadow(G, x0, y, row.length / 2 * e, r * .9, .34, .42 * e);
       });
       k.forEach((s) => {
         const M = chain(G, T(s.x, s.y, s.z), RX(s.spin)), S = Sc(1, r, r);
         this.draw("tube", mul(M, S), 0, s.id);
-        if (s.first || s.e < .999) this.draw("cap", chain(M, T(-.5, 0, 0), S), 4, [.035, .035, .045]);
-        if (s.last || s.e < .999) this.draw("cap", chain(M, T(.5, 0, 0), S), 4, [.035, .035, .045]);
+        if (s.first || s.cut || s.e < .999) this.draw("cap", chain(M, T(-.5, 0, 0), S), 4, [.035, .035, .045]);
+        if (s.last || s.cut || s.e < .999) this.draw("cap", chain(M, T(.5, 0, 0), S), 4, [.035, .035, .045]);
       });
+      const cw = Math.max(...rows.map((w) => w.length)); if (a > .9) [-1, 1].forEach((d) => this.clutch(G, d * cw * .27, 0, -r - .06 - q * 1.5, clamp((a - .9) * 10)));
     }
+    // зажим с обратной стороны
+    clutch(G, x, y, z, k) { k *= clamp(this.back || 0); if (k > .01) this.draw("pin", chain(G, T(x, y, z), RY(PI), Sc(max(.001, .8 * k))), 2, GOLD); }
     pins(G, list, a) {
       list.forEach(([x, y, tilt], i) => {
         const e = outBack(clamp(a * 1.6 - .4 - i * .12)), M = chain(G, T(x, y - (1 - e) * 3, .1), RZ(tilt), RX(-.5 + (1 - e) * 5), RY(.25), Sc(max(.001, .95 * clamp(e, 0, 1.1))));
@@ -212,29 +216,30 @@
     }
     /* ---------- Колодка ---------- */
     kolodka(G, row, a, o = {}) {
-      const n = row.length, at = o.at || (() => 1), e0 = clamp(a * 1.3);
+      const n = row.length, at = o.at || (() => 1), q = o.x || 0, e0 = clamp(a * 1.3);
       this.shadow(G, .25, 0, n / 2 * e0 + .1, .82, .36, .42 * e0);
       row.forEach((id, i) => {
         const t = clamp(a * (1 + n * .12) - i * .12), e = outBack(inOut(t)) * at(0, i);
-        const M = chain(G, T(i - n / 2 - .2 * (1 - e), .9, -i * .004 + (1 - clamp(e)) * .5), RX((1 - e) * -2.1), RZ((1 - e) * .25));
+        const M = chain(G, T(i - n / 2 - .2 * (1 - e) + (i - (n - 1) / 2) * q * .5, .9, -i * .004 + (1 - clamp(e)) * .5), RX((1 - e) * -2.1), RZ((1 - e) * .25));
         if (e <= .02) return;
-        this.draw("back", mul(M, T(0, 0, -.03 * (i ? 1 : 0))), 1, id); this.draw("front", M, 1, id);
-        this.draw("ring", chain(M, T(.5, -1.83, .02), RY(.95)), 2, GOLD);
+        this.draw("back", mul(M, T(0, 0, -.03 * (i ? 1 : 0) - q * .8)), 1, id); this.draw("front", M, 1, id);
+        this.draw("ring", chain(M, T(.5, -1.83 - q * .4, .02 + q * .3), RY(.95)), 2, GOLD);
       });
+      if (a > .9) [-1, 1].forEach((d) => this.clutch(G, d * n * .27, .5, -.1 - q * 1.6, clamp((a - .9) * 10)));
     }
     /* ---------- Квадро: ленты в рамке. rings = петли для медалей ---------- */
     quadro(G, row, a, o = {}) {
-      const n = row.length, st = 1.32, L = n * st + .06, at = o.at || (() => 1), fr = outExpo(clamp(a * 1.7)), rings = o.rings !== false;
+      const n = row.length, st = 1.32, L = n * st + .06, at = o.at || (() => 1), fr = outExpo(clamp(a * 1.7)), rings = o.rings !== false, w = o.x || 0;
       this.shadow(G, 0, 0, L / 2 * fr, .5, .32, .45 * fr);
       if (fr > .001) {
-        [-1, 1].forEach((s) => this.draw("rail", chain(G, T(-s * (1 - fr) * 7, s * .46, 0), Sc(L * max(.001, fr), 1, 1)), 5, GOLD));
-        row.forEach((_, i) => this.draw("post", chain(G, T((i - (n - 1) / 2) * st, 0, -.03), Sc(5.5 * fr, 1, 1)), 5, GOLD));
+        [-1, 1].forEach((s) => this.draw("rail", chain(G, T(-s * (1 - fr) * 7, s * (.46 + w * .32), -w * .1), Sc(L * max(.001, fr), 1, 1)), 5, GOLD));
+        row.forEach((_, i) => this.draw("post", chain(G, T((i - (n - 1) / 2) * st, 0, -.03 - w * .9), Sc(5.5 * fr, 1, 1)), 5, GOLD));
       }
       row.forEach((id, i) => {
         const x = (i - (n - 1) / 2) * st, e = outBack(clamp(a * (1.55 + n * .1) - .4 - i * .1)) * at(0, i);
-        const M = chain(G, T(x, (1 - e) * 1.2, .05 + (1 - e) * 4.5), RX((1 - e) * -1.6), RY((1 - e) * .8));
+        const M = chain(G, T(x, (1 - e) * 1.2, .05 + (1 - e) * 4.5 + w * .8), RX((1 - e) * -1.6), RY((1 - e) * .8));
         if (e > .01) this.draw("pad", mul(M, Sc(clamp(e, .001, 1.05))), 1, id);
-        if (rings) { const q = outBack(clamp(a * 2.4 - 1.2 - i * .1)); if (q > .01) { this.draw("tab", chain(G, T(x, -.58, 0), Sc(clamp(q), clamp(q), 1)), 5, GOLD); this.draw("ring", chain(G, T(x, -.7, .02), Sc(clamp(q, .001, 1.1))), 2, GOLD); } }
+        if (rings) { const q = outBack(clamp(a * 2.4 - 1.2 - i * .1)); if (q > .01) { this.draw("tab", chain(G, T(x, -.58 - w * .42, 0), Sc(clamp(q), clamp(q), 1)), 5, GOLD); this.draw("ring", chain(G, T(x, -.7 - w * .72, .02), Sc(clamp(q, .001, 1.1))), 2, GOLD); } }
       });
     }
   }

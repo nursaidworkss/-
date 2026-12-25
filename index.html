@@ -7,6 +7,8 @@
 <meta name="description" content="Изготовим орденские планки, колодки и квадроколодки для наград любых государств. Работаем со всеми силовыми структурами. От 30 000 сум. Ташкент, доставка по Узбекистану.">
 <meta name="theme-color" content="#A5081C">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="planka_uz">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="planka_uz: планки и колодки для медалей">
 <meta property="og:description" content="На заказ для всех силовых структур. Ташкент, доставка по всему Узбекистану.">
 <meta property="og:image" content="assets/brand/og.jpg">
@@ -17,13 +19,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&family=Fira+Sans+Extra+Condensed:wght@800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=22">
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="js/config.js?v=15"></script>
-<script defer src="js/ribbons.js?v=15"></script>
-<script defer src="js/gl.js?v=15"></script>
-<script defer src="js/i18n.js?v=15"></script>
-<script defer src="js/app.js?v=15"></script>
+<script defer src="js/config.js?v=22"></script>
+<script defer src="js/ribbons.js?v=22"></script>
+<script defer src="js/gl.js?v=22"></script>
+<script defer src="js/i18n.js?v=22"></script>
+<script defer src="js/app.js?v=22"></script>
+<script defer src="js/fit.js?v=22"></script>
 </head>
 <body>
 <a class="skip" href="#works" data-i18n="skip">Перейти к работам</a>
@@ -57,11 +60,14 @@
     </div>
   </div>
   <div class="tabs" role="group" data-i18n-aria="bars" aria-label="Изделия">
+    <div class="turn"><span data-i18n="turn">Вращайте изделие</span><button type="button" id="split"></button></div>
     <button type="button" aria-pressed="true"><b data-i18n="p1">Планка</b><span><i data-price="planka"></i> <span data-i18n="per">за одну медаль</span></span></button>
     <button type="button" aria-pressed="false"><b data-i18n="p2">Колодка</b><span><i data-price="kolodka"></i> <span data-i18n="per">за одну медаль</span></span></button>
     <button type="button" aria-pressed="false"><b data-i18n="p4">Квадроколодка</b><span><i data-price="kvadrokolodka"></i> <span data-i18n="per">за одну медаль</span></span></button>
   </div>
 </section>
+
+<div class="band" aria-hidden="true"><div></div></div>
 
 <!-- Работы -->
 <section class="works" id="works">
@@ -91,12 +97,35 @@
   </div>
 </section>
 
+<!-- Примерка: ленты снимаются с фото клиента -->
+<section class="fit" id="fit">
+  <div class="wrap head"><h2 data-i18n="fh">Примерьте свои ленты</h2><p data-i18n="ft">Проведите по фото поперёк ленты, от края до края. Сайт прочитает полосы и соберёт ваше изделие в 3D.</p></div>
+  <div class="wrap fit__in">
+    <div class="fit__l">
+      <div class="fit__empty"><label class="btn btn--red"><input type="file" id="fitfile" accept="image/*" multiple><span data-i18n="ff">Добавить фото медалей</span></label><button type="button" class="btn btn--line" id="fitdemo" data-i18n="fd">Показать на примере</button><p data-i18n="fp">Фото остаются на вашем устройстве, пока вы сами не отправите заказ.</p></div>
+      <div class="fit__pic" id="fitpic"><img alt="" draggable="false"><svg aria-hidden="true"></svg></div>
+      <div class="fit__shots" id="fitshots" hidden></div>
+      <p class="fit__msg" id="fitmsg" role="status"></p>
+    </div>
+    <div class="fit__r">
+      <div class="fit__stage"><canvas id="fitcv" aria-hidden="true"></canvas>
+        <p class="fit__ph" data-i18n="fe">Здесь появится ваше изделие</p><p class="fit__no" data-i18n="fn">Ваш браузер не показывает 3D. Отправьте фото через форму ниже, соберём без примерки.</p>
+        <div class="seg" role="group" data-i18n-aria="bars" aria-label="Изделия"><button type="button" data-fitkind="planka" aria-pressed="true" data-i18n="p1">Планка</button><button type="button" data-fitkind="kolodka" aria-pressed="false" data-i18n="p2">Колодка</button><button type="button" data-fitkind="kvadrokolodka" aria-pressed="false" data-i18n="p4">Квадроколодка</button></div>
+        <button type="button" class="fit__open" id="fitopen"></button></div>
+      <div class="fit__list" id="fitlist"></div>
+      <div class="fit__edit" id="fitedit" hidden><button type="button" id="fitl" data-i18n="fl">Левее</button><button type="button" id="fitr" data-i18n="fr">Правее</button><button type="button" id="fitturn" data-i18n="fu">Полосы поперёк</button><button type="button" id="fitdel" data-i18n="fx">Убрать</button></div>
+      <div class="fit__go"><p><b id="fitsum"></b><span data-i18n="fa">Вид примерный. Ленты и порядок уточним с вами до начала работы.</span></p><a class="btn btn--red" href="#order" id="fitgo" data-i18n="fg">Заказать такое</a></div>
+    </div>
+  </div>
+</section>
+
 <!-- Заказ -->
 <section class="order" id="order">
   <form class="wrap ask" id="form" novalidate>
     <div class="ask__t"><h2 data-i18n="oh">Пришлите фото медалей</h2><p data-i18n="ot">Названия знать не нужно. Сфотографируйте медали вместе с лентами, остальное сделаем мы.</p>
       <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><b data-i18n="f1">Добавить фото</b><span data-i18n="f1t">До 6 снимков. На компьютере можно перетащить сюда.</span></label>
       <ul class="thumbs" id="thumbs"></ul>
+      <p class="note" id="tried"></p>
     </div>
     <div class="ask__f">
       <fieldset class="kinds"><legend data-i18n="l1">Изделие</legend>
@@ -121,6 +150,7 @@
         <p class="note"><a data-tg data-i18n="direct">Или напишите нам сразу в Telegram</a></p></div>
     </div>
   </form>
+  <div class="wrap done" id="done" hidden><h2 id="doneh" tabindex="-1"></h2><p id="donet"></p><div class="row"><a class="btn btn--light" id="donetg" target="_blank" rel="noopener" data-i18n="dt">Написать нам об этом заказе</a><button type="button" class="btn btn--line" id="again" data-i18n="da">Сделать ещё заказ</button></div></div>
 </section>
 
 <!-- Основатель: показывается, когда заполнен config.js -->
@@ -172,6 +202,8 @@
 </main>
 
 <footer class="foot"><div class="wrap"><span>planka_uz</span><span data-i18n="foot">3D-модели показывают вид изделий, на фотографиях настоящие работы.</span></div></footer>
+
+<div class="dock"><a data-tel data-i18n="call">Позвонить</a><a data-tg>Telegram</a><a class="dock__go" href="#order" data-i18n="write">Заказать</a></div>
 
 <dialog class="box" id="box"><button type="button" class="box__x" data-i18n-aria="close" aria-label="Закрыть">×</button><button type="button" class="box__p" data-i18n-aria="prev" aria-label="Предыдущее фото">‹</button><img alt=""><button type="button" class="box__n" data-i18n-aria="next" aria-label="Следующее фото">›</button></dialog>
 

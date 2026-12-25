@@ -19,13 +19,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&family=Fira+Sans+Extra+Condensed:wght@800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=27">
+<link rel="stylesheet" href="css/style.css?v=28">
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="js/config.js?v=27"></script>
-<script defer src="js/ribbons.js?v=27"></script>
-<script defer src="js/gl.js?v=27"></script>
-<script defer src="js/i18n.js?v=27"></script>
-<script defer src="js/app.js?v=27"></script>
+<script defer src="js/config.js?v=28"></script>
+<script defer src="js/ribbons.js?v=28"></script>
+<script defer src="js/gl.js?v=28"></script>
+<script defer src="js/i18n.js?v=28"></script>
+<script defer src="js/app.js?v=28"></script>
 </head>
 <body>
 <a class="skip" href="#works" data-i18n="skip">Перейти к работам</a>
@@ -36,9 +36,10 @@
     <span>planka<i></i>uz</span>
   </a>
   <nav class="nav" data-i18n-aria="nav" aria-label="Разделы">
+    <a href="#how" data-i18n="nav5">Как заказать</a>
     <a href="#works" data-i18n="nav1">Работы</a>
     <a href="#quality" data-i18n="nav2">Качество</a>
-    <a href="#how" data-i18n="nav3">Доставка и оплата</a>
+    <a href="#delivery" data-i18n="nav3">Доставка</a>
     <a href="#contacts" data-i18n="nav4">Контакты</a>
   </nav>
   <select class="lang" id="lang" aria-label="Язык / Til / Тил"><option value="ru">Русский</option><option value="uz">O‘zbekcha</option><option value="uzc">Ўзбекча</option></select>
@@ -54,7 +55,7 @@
     <h1 data-i18n="h1">Планки и колодки для ваших медалей</h1>
     <p data-i18n="lead">Делаем на заказ для всех силовых структур. Награды любых государств.</p>
     <div class="row">
-      <a class="btn btn--light" href="#order" data-i18n="cta">Отправить фото медалей</a>
+      <a class="btn btn--light" href="#order" data-i18n="cta">Оформить заказ</a>
       <a class="btn btn--line" href="#works" data-i18n="cta2">Смотреть работы</a>
     </div>
   </div>
@@ -67,6 +68,18 @@
 </section>
 
 <div class="band" aria-hidden="true"><div></div></div>
+
+<!-- Как заказать -->
+<section class="how" id="how">
+  <div class="wrap head"><h2 data-i18n="hh">Как проходит заказ</h2></div>
+  <ol class="wrap steps">
+    <li><i></i><h3 data-i18n="s1">Вы пишете нам</h3><p data-i18n="s1t">Напишите названия медалей в форме или в Telegram.</p></li>
+    <li><i></i><h3 data-i18n="s2">Согласуем</h3><p data-i18n="s2t">Уточним порядок лент, изделие и итоговую цену.</p></li>
+    <li><i></i><h3 data-i18n="s3">Предоплата</h3><p data-i18n="s3t">Перевод на карту. Реквизиты пришлём только в личном чате @planka_uz.</p></li>
+    <li><i></i><h3 data-i18n="s4">Делаем</h3><p data-i18n="s4t">Начинаем работу сразу после оплаты.</p></li>
+    <li><i></i><h3 data-i18n="s5">Отдаём</h3><p data-i18n="s5t">По всему Узбекистану. Или заберёте сами.</p></li>
+  </ol>
+</section>
 
 <!-- Работы -->
 <section class="works" id="works">
@@ -88,7 +101,7 @@
 
 <!-- Качество -->
 <section class="quality" id="quality">
-  <div class="wrap head"><h2 data-i18n="kh">Рассмотрите вблизи</h2><p data-i18n="kt">Разных лент больше полутора тысяч. Поэтому подбираем их по фото именно ваших медалей.</p></div>
+  <div class="wrap head"><h2 data-i18n="kh">Рассмотрите вблизи</h2><p data-i18n="kt">Разных лент больше полутора тысяч. Поэтому подбираем их отдельно под каждую вашу медаль.</p></div>
   <div class="wrap close">
     <figure><img src="assets/works/r06.webp" alt="" width="800" height="594" loading="lazy"><figcaption><h3 data-i18n="k1">Лента к ленте</h3><p data-i18n="k1t">Ленты стоят вплотную, полосы ровные, сверху глянец.</p></figcaption></figure>
     <figure><img src="assets/works/q3.webp" alt="" width="800" height="785" loading="lazy"><figcaption><h3 data-i18n="k2">Надёжные зажимы</h3><p data-i18n="k2t">Держат планку на форме с обратной стороны.</p></figcaption></figure>
@@ -99,9 +112,9 @@
 <!-- Заказ -->
 <section class="order" id="order">
   <form class="wrap ask" id="form" novalidate>
-    <div class="ask__t"><h2 data-i18n="oh">Пришлите фото медалей</h2><p data-i18n="ot">Названия знать не нужно. Сфотографируйте медали вместе с лентами, остальное сделаем мы.</p>
-      <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><b data-i18n="f1">Добавить фото</b><span data-i18n="f1t">До 6 снимков. На компьютере можно перетащить сюда.</span></label>
-      <ul class="thumbs" id="thumbs"></ul>
+    <div class="ask__t"><h2 data-i18n="oh">Напишите названия медалей</h2><p data-i18n="ot">Перечислите свои награды, остальное сделаем мы. Название обычно есть в удостоверении к медали.</p>
+      <label class="field medalsf"><span data-i18n="f1">Названия медалей</span><textarea id="medals" rows="6" maxlength="1500" data-i18n-ph="f1p" placeholder="Например: «Защитник Отечества»" aria-describedby="medalsh"></textarea></label>
+      <p class="note" id="medalsh" data-i18n="f1t">Каждую медаль пишите с новой строки, в том порядке, в каком носите.</p>
     </div>
     <div class="ask__f">
       <fieldset class="kinds"><legend data-i18n="l1">Изделие</legend>
@@ -109,7 +122,7 @@
         <label><input type="radio" name="kind" value="kolodka"><span><b data-i18n="p2">Колодка</b><small data-price="kolodka"></small></span></label>
         <label><input type="radio" name="kind" value="kvadrokolodka"><span><b data-i18n="p4">Квадроколодка</b><small data-price="kvadrokolodka"></small></span></label>
       </fieldset>
-      <div class="field"><label for="num" data-i18n="l3">Сколько медалей</label><div class="num"><button type="button" data-step="-1" data-i18n-aria="less" aria-label="Меньше">−</button><input id="num" type="number" inputmode="numeric" min="1" max="99" value="4"><button type="button" data-step="1" data-i18n-aria="more" aria-label="Больше">+</button></div></div>
+      <div class="field"><label for="num" data-i18n="l3">Сколько медалей</label><div class="num"><button type="button" data-step="-1" data-i18n-aria="less" aria-label="Меньше">−</button><input id="num" type="number" inputmode="numeric" min="1" max="99" value="1"><button type="button" data-step="1" data-i18n-aria="more" aria-label="Больше">+</button></div></div>
       <fieldset class="ship"><legend data-i18n="l5">Как получить</legend>
         <label><input type="radio" name="ship" value="self" checked><span><b data-i18n="d1">Заберу сам</b><small data-i18n="d1t">ТТЗ-1, рядом со стадионом «Локомотив»</small></span></label>
         <label><input type="radio" name="ship" value="uzpost"><span><b>UzPost</b><small id="uzp"></small></span></label>
@@ -131,22 +144,15 @@
 
 <!-- Основатель: показывается, когда заполнен config.js -->
 <section class="founder" id="founder" hidden>
-  <div class="wrap founder__in"><img id="f-photo" alt="" hidden><figure><blockquote id="f-quote"></blockquote><figcaption><b id="f-name"></b><span id="f-role"></span></figcaption></figure></div>
+  <div class="wrap founder__in"><img id="f-photo" alt="" hidden><figure><blockquote id="f-quote"></blockquote><figcaption><b id="f-name"></b></figcaption></figure></div>
 </section>
 
 <section class="reviews" id="reviews" hidden><div class="wrap"><h2 data-i18n="rh">Отзывы</h2><div id="r-list"></div></div></section>
 
-<!-- Как заказать -->
-<section class="how" id="how">
-  <div class="wrap head"><h2 data-i18n="hh">Как проходит заказ</h2></div>
-  <ol class="wrap steps">
-    <li><i></i><h3 data-i18n="s1">Вы пишете нам</h3><p data-i18n="s1t">Пришлите фото медалей через форму или в Telegram.</p></li>
-    <li><i></i><h3 data-i18n="s2">Согласуем</h3><p data-i18n="s2t">Уточним порядок лент, изделие и итоговую цену.</p></li>
-    <li><i></i><h3 data-i18n="s3">Предоплата</h3><p data-i18n="s3t">Перевод на карту. Реквизиты пришлём только в личном чате @planka_uz.</p></li>
-    <li><i></i><h3 data-i18n="s4">Делаем</h3><p data-i18n="s4t">Начинаем работу сразу после оплаты.</p></li>
-    <li><i></i><h3 data-i18n="s5">Отдаём</h3><p data-i18n="s5t">По всему Узбекистану. Или заберёте сами.</p></li>
-  </ol>
-  <div class="wrap ways"><h3 data-i18n="dh">Три способа получить заказ</h3><dl>
+<!-- Доставка и вопросы -->
+<section class="how" id="delivery">
+  <div class="wrap head"><h2 data-i18n="dh">Три способа получить заказ</h2></div>
+  <div class="wrap ways"><dl>
     <div><dt data-i18n="d1">Заберу сам</dt><dd data-i18n="d1t">ТТЗ-1, рядом со стадионом «Локомотив»</dd></div>
     <div><dt>UzPost</dt><dd id="uzp2"></dd></div>
     <div><dt>BTS</dt><dd data-i18n="d3t">Цена зависит от места получения</dd></div></dl>
@@ -171,7 +177,7 @@
     </div>
     <dl>
       <div><dt data-i18n="c1">Адрес</dt><dd><span data-i18n="c1t">Ташкент, ТТЗ-1, рядом со стадионом «Локомотив»</span><br><a data-map target="_blank" rel="noopener" data-i18n="map">Открыть на карте</a></dd></div>
-      <div><dt data-i18n="c2">Часы работы</dt><dd data-i18n="c2t">Будни круглосуточно, в выходные до 22:00</dd></div>
+      <div><dt data-i18n="c2">Часы работы</dt><dd data-i18n="c2t">Будни с 9:00 до 20:00, воскресенье выходной</dd></div>
     </dl>
   </div>
 </section>

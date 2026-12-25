@@ -1,4 +1,4 @@
-/* Приём заказа с сайта и отправка в Telegram через бота.
+/* Приём заказа с сайта (названия медалей, без фото) и отправка в Telegram через бота.
    Секреты лежат только в настройках Vercel: TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.
    Пока их нет, сайт сам переключается на обычный чат @planka_uz. */
 const { createHash } = require("node:crypto");
@@ -23,17 +23,15 @@ module.exports = async (req, res) => {
   if (b.site) return res.status(200).json({ ok: true }); // поле-ловушка, человек его не видит
   const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const who = str(b.who, 80), note = str(b.note, 700), city = str(b.city, 80), n = Number(b.count);
-  const photos = Array.isArray(b.photos) ? b.photos : [];
-  if (!Object.hasOwn(KINDS, b.kind) || !Object.hasOwn(SHIPS, b.ship) || !Number.isInteger(n) || n < 1 || n > 99 || who.length < 3 || photos.length > 6 || (!photos.length && !note)) return res.status(400).json({ ok: false });
+  const medals = str(b.medals, 1500).split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 99); // сообщение Telegram не длиннее 4096 знаков
+  if (!Object.hasOwn(KINDS, b.kind) || !Object.hasOwn(SHIPS, b.ship) || !Number.isInteger(n) || n < 1 || n > 99 || who.length < 3 || !medals.length) return res.status(400).json({ ok: false });
   // номер выводится из ключа заявки: повтор той же заявки получит тот же номер
   const key = /^[\w-]{8,60}$/.test(b.id || "") ? b.id : `${now}${Math.random()}`, day = new Date(now + 5 * 3600000).toISOString().slice(2, 10).split("-").reverse().slice(0, 2).join("");
   if (done.has(key)) return res.status(200).json(done.get(key));
   const no = `${day}-${createHash("sha256").update(key).digest("hex").slice(0, 4).toUpperCase()}`;
-  const files = photos.map((p) => (typeof p === "string" ? Buffer.from(p, "base64") : Buffer.alloc(0)));
-  if (files.some((f) => f.length < 100 || f[0] !== 0xff || f[1] !== 0xd8)) return res.status(400).json({ ok: false }); // только JPEG
   list.push(now); hits.set(ip, list); if (hits.size > 5000) hits.clear();
 
-  const text = [`Новый заказ ${no}`, `Изделие: ${KINDS[b.kind]}`, `Медалей: ${n}`, `Получение: ${SHIPS[b.ship]}`, city && `Город: ${city}`, `Связь: ${who}`, note && `Комментарий: ${note}`, `Язык: ${{ ru: "русский", uz: "узбекский", uzc: "узбекский, кириллица" }[b.lang] || "русский"}`, `Фото: ${photos.length}`].filter(Boolean).join("\n");
+  const text = [`Новый заказ ${no}`, `Изделие: ${KINDS[b.kind]}`, `Медалей: ${n}`, "Названия:", ...medals.map((x, i) => `${i + 1}. ${x}`), `Получение: ${SHIPS[b.ship]}`, city && `Город: ${city}`, `Связь: ${who}`, note && `Комментарий: ${note}`, `Язык: ${{ ru: "русский", uz: "узбекский", uzc: "узбекский, кириллица" }[b.lang] || "русский"}`].filter(Boolean).join("\n");
   const call = async (method, body, json) => {
     const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: "POST", body, headers: json ? { "Content-Type": "application/json" } : undefined, signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error(`${method} ${r.status}`); // адрес с токеном в журнал не пишем
@@ -44,13 +42,6 @@ module.exports = async (req, res) => {
   const msg = { chat_id: chat, text }, rich = link ? { ...msg, reply_markup: { inline_keyboard: [[{ text: "Написать клиенту", url: link }]] } } : msg;
   try { await call("sendMessage", JSON.stringify(rich), true).catch((e) => { if (e.name !== "Error") throw e; return call("sendMessage", JSON.stringify(msg), true); }); }
   catch (e) { console.error("order:", e.name, /^send/.test(e.message) ? e.message : ""); return res.status(502).json({ ok: false }); }
-  let sent = true;
-  if (files.length) {
-    const f = new FormData(); f.append("chat_id", chat);
-    files.forEach((x, i) => f.append(files.length > 1 ? `p${i}` : "photo", new Blob([x], { type: "image/jpeg" }), `medal${i + 1}.jpg`));
-    if (files.length > 1) f.append("media", JSON.stringify(files.map((_, i) => ({ type: "photo", media: `attach://p${i}` }))));
-    try { await call(files.length > 1 ? "sendMediaGroup" : "sendPhoto", f); } catch (e) { sent = false; console.error("photos:", e.name); }
-  }
-  const out = { ok: true, no, photos: sent }; done.set(key, out); if (done.size > 500) done.delete(done.keys().next().value);
+  const out = { ok: true, no }; done.set(key, out); if (done.size > 500) done.delete(done.keys().next().value);
   return res.status(200).json(out);
 };

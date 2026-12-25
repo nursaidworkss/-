@@ -141,89 +141,53 @@
     box.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") open(at - 1); if (e.key === "ArrowRight") open(at + 1); });
   });
 
-  /* ---------- Фото клиента ---------- */
-  const bag = { MAX: 6, pics: [], subs: [], on(f) { this.subs.push(f); }, tell() { this.subs.forEach((f) => safe("bag", f)); } };
-  {
-    // уменьшаем снимок до 1600 px: быстрее уходит и пропадают GPS-данные из файла
-    async function shrink(f) {
-      const url = URL.createObjectURL(f);
-      try {
-        const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); const lim = 3600000 / 4 * 3 / bag.MAX;
-        for (const [side, q] of [[1600, .85], [1600, .7], [1280, .65], [1000, .55]]) {
-          const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
-          const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-          const b = await new Promise((r) => c.toBlob(r, "image/jpeg", q)); if (b && (b.size <= lim || side === 1000)) return b;
-        }
-      } finally { URL.revokeObjectURL(url); }
-    }
-    bag.add = async (list) => {
-      let msg = ""; bag.loading = (bag.loading || 0) + 1; bag.wait && bag.wait();
-      for (const f of list) { if (bag.pics.length >= bag.MAX) { msg = "toomany"; break; } try { const blob = await shrink(f); if (!blob) throw 0; if (bag.pics.length < bag.MAX) bag.pics.push({ blob, url: URL.createObjectURL(blob) }); } catch { msg = "badphoto"; } }
-      bag.loading--; bag.msg = msg; bag.tell(); return msg;
-    };
-    bag.remove = (p) => { bag.pics = bag.pics.filter((x) => x !== p); bag.msg = ""; bag.tell(); URL.revokeObjectURL(p.url); };
-    bag.clear = () => { const old = bag.pics; bag.pics = []; bag.msg = ""; bag.tell(); old.forEach((p) => URL.revokeObjectURL(p.url)); };
-  }
-
-  /* ---------- Заказ с фото ---------- */
+  /* ---------- Заказ: клиент пишет названия медалей ---------- */
   safe("order", () => {
-    const form = el("form"), val = (n) => $(`[name=${n}]:checked`).value, pics = () => bag.pics;
-    let bot = false, busy = false, note = "", id = "";
-    const loading = () => (bag.loading || 0) > 0, newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+    const form = el("form"), val = (n) => $(`[name=${n}]:checked`).value, KEEP = ["medals", "city", "who", "note"];
+    let bot = false, busy = false, note = "", id = "", byHand = false, doneNo = "";
+    const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+    const list = () => el("medals").value.split("\n").map((x) => x.trim()).filter(Boolean);
     const count = () => Math.max(1, Math.min(99, Math.round(+el("num").value) || 1));
-    const files = () => pics().map((p, i) => new File([p.blob], `medal${i + 1}.jpg`, { type: "image/jpeg" }));
-    const canShare = () => pics().length > 0 && matchMedia("(pointer:coarse)").matches && !!navigator.canShare && navigator.canShare({ files: files() });
     const total = () => count() * C.prices[val("kind")] + (val("ship") === "uzpost" ? C.uzpost : 0);
     // телефон или ник: то, по чему действительно можно ответить
     const contactOk = (v) => { const d = v.replace(/\D/g, "").length; return (d >= 9 && d <= 15 && !/[a-zа-я]/i.test(v)) || /^(@|(https?:\/\/)?t\.me\/)?[a-z]\w{4,31}$/i.test(v); };
+    const bad = (e, on) => { e.classList.toggle("is-bad", on); on ? e.setAttribute("aria-invalid", "true") : e.removeAttribute("aria-invalid"); };
     function render(msg = "") {
       const ship = val("ship"), n = count(), l = L(); note = msg;
       el("sum").textContent = `${fmt(total())}\u00a0${l.sum}`;
       el("calc").textContent = `${n} × ${fmt(C.prices[val("kind")])}${ship === "uzpost" ? ` + ${fmt(C.uzpost)}` : ""}, ${ship === "uzpost" ? l.withship : ship === "bts" ? l.btsship : l.noship}`;
       el("uzp").textContent = el("uzp2").textContent = `${fmt(C.uzpost)}\u00a0${l.sum}`;
       el("cityf").hidden = ship === "self"; el("selfmap").hidden = ship !== "self"; el("whof").hidden = !bot;
-      el("msg").textContent = msg ? l[msg] : bot ? "" : l[canShare() ? "hintShare" : pics().length ? "hintPhotos" : "hintChat"];
-      el("send").disabled = busy || loading();
-      $$("button", el("thumbs")).forEach((b) => b.setAttribute("aria-label", l.del));
+      el("msg").textContent = msg ? l[msg] : bot ? "" : l.hintChat; el("send").disabled = busy;
     }
-    function thumbs() { el("thumbs").replaceChildren(...pics().map((p) => { const li = document.createElement("li"), im = new Image(), b = document.createElement("button"); im.src = p.url; im.alt = ""; b.type = "button"; b.onclick = () => { bag.remove(p); el("files").focus({ preventScroll: true }); }; li.append(im, b); return li; })); }
-    bag.wait = () => render("adding"); bag.on(() => { thumbs(); render(bag.msg); });
-    el("files").addEventListener("change", async (e) => { const l = [...e.target.files]; e.target.value = ""; await bag.add(l); });
-    const drop = el("drop"); ["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add("is-over"); })); ["dragleave", "drop"].forEach((n) => drop.addEventListener(n, () => drop.classList.remove("is-over")));
-    drop.addEventListener("drop", (e) => { e.preventDefault(); bag.add([...e.dataTransfer.files]); });
-    el("who").addEventListener("input", () => { if (el("who").classList.contains("is-bad") && contactOk(el("who").value.trim())) { el("who").classList.remove("is-bad"); el("who").removeAttribute("aria-invalid"); render(); } });
     // написанное не пропадает, если страницу случайно обновили
-    ["city", "who", "note"].forEach((k) => { try { el(k).value = sessionStorage.getItem("planka." + k) || ""; } catch {} el(k).addEventListener("input", () => { try { sessionStorage.setItem("planka." + k, el(k).value); } catch {} }); });
-    const text = () => { const l = L(), m = l.m, ship = val("ship"); return [m.hi, `${m.kind}: ${l.kinds[val("kind")]}`, `${m.n}: ${count()}`, `${m.s}: ${l.ships[ship]}`, ship !== "self" && el("city").value.trim() && `${m.c}: ${el("city").value.trim()}`, el("note").value.trim() && `${m.w}: ${el("note").value.trim()}`, `${m.t}: ${fmt(total())} ${l.sum}${ship === "bts" ? ", " + l.btsship : ""}`].filter(Boolean).join("\n"); };
-    const b64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
+    KEEP.forEach((k) => { try { el(k).value = sessionStorage.getItem("planka." + k) || ""; } catch {} el(k).addEventListener("input", () => { try { sessionStorage.setItem("planka." + k, el(k).value); } catch {} }); });
+    // строк с медалями несколько: количество считаем сами, пока человек не поправил его рукой
+    const recount = () => { const n = list().length; if (!byHand) el("num").value = Math.max(1, Math.min(99, n)); if (n) bad(el("medals"), false); render(n && note === "nomedals" ? "" : note); };
+    el("medals").addEventListener("input", recount);
+    el("who").addEventListener("input", () => { if (el("who").classList.contains("is-bad") && contactOk(el("who").value.trim())) { bad(el("who"), false); render(); } });
+    const text = () => { const l = L(), m = l.m, ship = val("ship"), city = el("city").value.trim(), w = el("note").value.trim(); return [m.hi, `${m.kind}: ${l.kinds[val("kind")]}`, `${m.n}: ${count()}`, `${m.p}:`, ...list().map((x, i) => `${i + 1}. ${x}`), `${m.s}: ${l.ships[ship]}`, ship !== "self" && city && `${m.c}: ${city}`, w && `${m.w}: ${w}`, `${m.t}: ${fmt(total())} ${l.sum}${ship === "bts" ? ", " + l.btsship : ""}`].filter(Boolean).join("\n"); };
     const chat = (t) => `https://t.me/${C.telegram}?text=${encodeURIComponent(t)}`;
-    let doneNo = "", donePics = true;
-    const done = () => { if (!doneNo) return; const l = L(); el("doneh").textContent = `${l.doneh} ${doneNo}`; el("donet").textContent = l[donePics ? "sent" : "sentnophoto"]; el("donetg").href = chat(`${l.donem} ${doneNo}`); };
-    async function submit(e) {
-      e.preventDefault(); if (busy || loading()) return; el("num").value = count(); el("who").classList.remove("is-bad"); el("who").removeAttribute("aria-invalid");
-      if (bot) {
-        if (!pics().length && !el("note").value.trim()) { render("nophoto"); return el("files").focus(); }
-        if (!contactOk(el("who").value.trim())) { el("who").classList.add("is-bad"); el("who").setAttribute("aria-invalid", "true"); render("nowho"); return el("who").focus(); }
-        busy = true; id = id || newId(); render("sending");
-        try {
-          const photos = await Promise.all(pics().map((p) => b64(p.blob)));
-          const r = await fetch("/api/order", { method: "POST", signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, lang, kind: val("kind"), count: count(), ship: val("ship"), city: val("ship") === "self" ? "" : el("city").value, who: el("who").value, note: el("note").value, site: el("site").value, photos }) });
-          if (r.status === 429) { busy = false; return render("many"); }
-          const j = await r.json(); if (!r.ok || !j.ok) throw 0; busy = false; id = ""; doneNo = j.no || ""; donePics = j.photos !== false;
-          bag.clear(); el("note").value = ""; try { sessionStorage.removeItem("planka.note"); } catch {} render();
-          form.hidden = true; el("done").hidden = false; done(); el("doneh").focus({ preventScroll: true }); $("#order").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-        } catch { busy = false; render("fail"); }
-        return;
-      }
-      if (canShare()) { try { await navigator.share({ files: files(), text: text() }); return; } catch (x) { if (x && x.name === "AbortError") return; } }
-      window.open(chat(text()), "_blank", "noopener");
-    }
-    form.addEventListener("submit", submit);
+    const done = () => { if (!doneNo) return; const l = L(); el("doneh").textContent = `${l.doneh} ${doneNo}`; el("donet").textContent = l.sent; el("donetg").href = chat(`${l.donem} ${doneNo}`); };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); if (busy) return; el("num").value = count(); bad(el("medals"), false); bad(el("who"), false);
+      if (!list().length) { bad(el("medals"), true); render("nomedals"); return el("medals").focus(); }
+      if (!bot) return void window.open(chat(text()), "_blank", "noopener");
+      if (!contactOk(el("who").value.trim())) { bad(el("who"), true); render("nowho"); return el("who").focus(); }
+      busy = true; id = id || newId(); render("sending");
+      try {
+        const r = await fetch("/api/order", { method: "POST", signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, lang, medals: list().join("\n"), kind: val("kind"), count: count(), ship: val("ship"), city: val("ship") === "self" ? "" : el("city").value, who: el("who").value, note: el("note").value, site: el("site").value }) });
+        if (r.status === 429) { busy = false; return render("many"); }
+        const j = await r.json(); if (!r.ok || !j.ok) throw 0; busy = false; id = ""; byHand = false; doneNo = j.no || "";
+        ["medals", "note"].forEach((k) => { el(k).value = ""; try { sessionStorage.removeItem("planka." + k); } catch {} }); el("num").value = 1; render();
+        form.hidden = true; el("done").hidden = false; done(); el("doneh").focus({ preventScroll: true }); $("#order").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      } catch { busy = false; render("fail"); }
+    });
     el("again").onclick = () => { doneNo = ""; el("done").hidden = true; form.hidden = false; render(); };
-    $$("[data-step]").forEach((b) => b.addEventListener("click", () => { el("num").value = Math.max(1, Math.min(99, count() + +b.dataset.step)); render(); }));
-    el("num").addEventListener("input", () => render()); el("num").addEventListener("change", () => { el("num").value = count(); render(); });
+    $$("[data-step]").forEach((b) => b.addEventListener("click", () => { byHand = true; el("num").value = Math.max(1, Math.min(99, count() + +b.dataset.step)); render(); }));
+    el("num").addEventListener("input", () => { byHand = true; render(); }); el("num").addEventListener("change", () => { el("num").value = count(); render(); });
     $$("[name=kind],[name=ship]").forEach((r) => r.addEventListener("change", () => render()));
-    onLang.push(() => { render(note); done(); });
+    onLang.push(() => { render(note); done(); }); recount();
     if (location.protocol.startsWith("http")) fetch("/api/order", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { bot = !!(j && j.ready); render(note); }).catch(() => {});
   });
 
@@ -237,14 +201,14 @@
   safe("seo", () => {
     const [lat, lng] = C.point.split(","), t = I18N.ru, s = document.createElement("script"); s.type = "application/ld+json";
     s.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [
-      { "@type": "LocalBusiness", name: "planka_uz", telephone: C.phone, image: new URL("assets/brand/og.jpg", location.href).href, address: { "@type": "PostalAddress", streetAddress: "ТТЗ-1, рядом со стадионом «Локомотив»", addressLocality: "Ташкент", addressCountry: "UZ" }, geo: { "@type": "GeoCoordinates", latitude: +lat, longitude: +lng }, hasMap: C.map, sameAs: ["https://t.me/" + C.group, ...(C.instagram ? ["https://www.instagram.com/" + C.instagram + "/"] : [])], makesOffer: Object.entries(C.prices).map(([k, p]) => ({ "@type": "Offer", price: p, priceCurrency: "UZS", itemOffered: { "@type": "Product", name: t.kinds[k] } })) },
+      { "@type": "LocalBusiness", name: "planka_uz", telephone: C.phone, image: new URL("assets/brand/og.jpg", location.href).href, address: { "@type": "PostalAddress", streetAddress: "ТТЗ-1, рядом со стадионом «Локомотив»", addressLocality: "Ташкент", addressCountry: "UZ" }, geo: { "@type": "GeoCoordinates", latitude: +lat, longitude: +lng }, hasMap: C.map, openingHours: "Mo-Fr 09:00-20:00", sameAs: ["https://t.me/" + C.group, ...(C.instagram ? ["https://www.instagram.com/" + C.instagram + "/"] : [])], makesOffer: Object.entries(C.prices).map(([k, p]) => ({ "@type": "Offer", price: p, priceCurrency: "UZS", itemOffered: { "@type": "Product", name: t.kinds[k] } })) },
       { "@type": "FAQPage", mainEntity: $$(".faq details").map((d) => ({ "@type": "Question", name: t[$("summary", d).dataset.i18n], acceptedAnswer: { "@type": "Answer", text: t[$("p", d).dataset.i18n] } })) },
     ] }); document.head.append(s);
   });
 
   /* ---------- Шаги, основатель, отзывы ---------- */
   safe("steps", () => { const s = $(".steps"), ids = ["flag", "navy3", "guard", "red3", "sky"], tall = matchMedia("(max-width:1000px)"); const paint = () => $$("i", s).forEach((e, i) => (e.style.background = RIBBONS.css(RIBBONS.by[ids[i]]).replace(/^linear-gradient\(90deg/, tall.matches ? "linear-gradient(180deg" : "linear-gradient(90deg"))); paint(); tall.addEventListener("change", paint); new IntersectionObserver(([e], o) => { if (e.isIntersecting) { s.classList.add("is-in"); o.disconnect(); } }, { threshold: .15 }).observe(s); });
-  safe("founder", () => { const f = C.founder; if (!f.quote.ru) return; $("#founder").hidden = false; const im = $("#f-photo"); if (f.photo) { im.src = f.photo; im.hidden = false; } onLang.push(() => { const t = (o) => (lang === "uzc" && o.uz ? I18N.toCyr(o.uz) : o[lang] || o.ru); $("#f-quote").textContent = `«${t(f.quote)}»`; $("#f-name").textContent = t(f.name); $("#f-role").textContent = t(f.role); im.alt = [t(f.name), t(f.role)].filter(Boolean).join(", "); }); });
+  safe("founder", () => { const f = C.founder; if (!f.quote.ru) return; $("#founder").hidden = false; const im = $("#f-photo"); if (f.photo) { im.src = f.photo; im.hidden = false; } onLang.push(() => { const t = (o) => (lang === "uzc" && o.uz ? I18N.toCyr(o.uz) : o[lang] || o.ru); $("#f-quote").textContent = `«${t(f.quote)}»`; $("#f-name").textContent = t(f.name); im.alt = t(f.name); }); });
   safe("reviews", () => { if (!C.reviews.length) return; $("#reviews").hidden = false; onLang.push(() => $("#r-list").replaceChildren(...C.reviews.map((r) => { const d = document.createElement("div"), p = document.createElement("p"), b = document.createElement("b"); p.textContent = lang === "uzc" && r.uz ? I18N.toCyr(r.uz) : r[lang] || r.ru; b.textContent = r.name; d.append(p, b); return d; }))); });
   setLang(lang);
 })();

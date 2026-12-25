@@ -21,8 +21,7 @@ window.PLANKA = {
   // Фото положите в assets/ и впишите путь, например "assets/founder.webp"
   founder: {
     photo: "assets/founder.webp",
-    name:  { ru: "Ражабов Толиб Эштухта угли", uz: "Rajabov Tolib Eshtuxta o‘g‘li" },
-    role:  { ru: "Основатель planka_uz", uz: "planka_uz asoschisi" },
+    name:  { ru: "Ражабов Т.", uz: "Rajabov T." },
     quote: { ru: "За каждой лентой стоит чья-то служба. Поэтому мелочей в нашей работе нет.", uz: "Har bir lenta ortida kimningdir xizmati turadi. Shuning uchun ishimizda mayda narsaning o‘zi yo‘q." },
   },
 

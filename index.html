@@ -4,68 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>planka_uz: планки и колодки для медалей на заказ, Ташкент</title>
-<meta name="description" content="Изготовим орденские планки, колодки, квадропланки и квадроколодки для военных наград любых государств. От 30 000 сум. Ташкент, доставка по Узбекистану.">
+<meta name="description" content="Изготовим орденские планки, колодки и квадроколодки для наград любых государств. Работаем со всеми силовыми структурами. От 30 000 сум. Ташкент, доставка по Узбекистану.">
 <meta name="theme-color" content="#A5081C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="planka_uz: планки и колодки для медалей">
-<meta property="og:description" content="Изготовление на заказ для военных. Ташкент, доставка по всему Узбекистану.">
+<meta property="og:description" content="На заказ для всех силовых структур. Ташкент, доставка по всему Узбекистану.">
 <meta property="og:image" content="assets/brand/og.jpg">
-<link rel="icon" href="assets/brand/mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/icon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="assets/brand/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&family=Fira+Sans+Extra+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="js/config.js?v=7"></script>
-<script defer src="js/ribbons.js?v=7"></script>
-<script defer src="js/gl.js?v=7"></script>
-<script defer src="js/i18n.js?v=7"></script>
-<script defer src="js/app.js?v=7"></script>
+<script defer src="js/config.js?v=14"></script>
+<script defer src="js/ribbons.js?v=14"></script>
+<script defer src="js/gl.js?v=14"></script>
+<script defer src="js/i18n.js?v=14"></script>
+<script defer src="js/app.js?v=14"></script>
 </head>
 <body>
 <a class="skip" href="#works" data-i18n="skip">Перейти к работам</a>
 
 <header class="top" id="top">
   <a class="logo" href="#top" aria-label="planka_uz">
-    <svg viewBox="0 0 64 72" aria-hidden="true"><use href="#mark"/></svg>
+    <img src="assets/brand/logo-144.webp" alt="" width="144" height="144">
     <span>planka<i></i>uz</span>
   </a>
   <nav class="nav" data-i18n-aria="nav" aria-label="Разделы">
     <a href="#works" data-i18n="nav1">Работы</a>
-    <a href="#order" data-i18n="nav2">Собрать и заказать</a>
+    <a href="#quality" data-i18n="nav2">Качество</a>
     <a href="#how" data-i18n="nav3">Доставка и оплата</a>
     <a href="#contacts" data-i18n="nav4">Контакты</a>
   </nav>
-  <div class="lang" role="group" aria-label="Язык / Til">
-    <button type="button" data-lang="ru" aria-pressed="true">Рус</button>
-    <button type="button" data-lang="uz" aria-pressed="false">O‘zb</button>
-  </div>
-  <a class="btn btn--light top__tg" data-tg data-i18n="write">Написать</a>
+  <select class="lang" id="lang" aria-label="Язык / Til / Тил"><option value="ru">Русский</option><option value="uz">O‘zbekcha</option><option value="uzc">Ўзбекча</option></select>
+  <a class="btn btn--light top__tg" href="#order" data-i18n="write">Заказать</a>
 </header>
 
 <main>
-<!-- Сцена: одно 3D-полотно, четыре изделия -->
+<!-- Первый экран: изделия переключаются нажатием, страница листается сразу -->
 <section class="show" id="show">
-  <div class="show__pin">
-    <canvas id="stage" aria-hidden="true"></canvas>
-
-    <div class="cap cap--hero is-on">
-      <h1 data-i18n="h1">Планки и колодки для ваших медалей</h1>
-      <p data-i18n="lead">Делаем на заказ для военных. Награды любых государств, доставка по всему Узбекистану.</p>
-      <div class="row">
-        <a class="btn btn--light" href="#order" data-i18n="cta">Собрать свою планку</a>
-        <a class="btn btn--line" href="#works" data-i18n="cta2">Смотреть работы</a>
-      </div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <img class="show__img" src="assets/works/r06.webp" alt="" width="800" height="594">
+  <div class="hero">
+    <h1 data-i18n="h1">Планки и колодки для ваших медалей</h1>
+    <p data-i18n="lead">Делаем на заказ для всех силовых структур. Награды любых государств.</p>
+    <div class="row">
+      <a class="btn btn--light" href="#order" data-i18n="cta">Отправить фото медалей</a>
+      <a class="btn btn--line" href="#works" data-i18n="cta2">Смотреть работы</a>
     </div>
-    <article class="cap"><h2 data-i18n="p1">Планка</h2><p class="price"><b data-price="planka"></b> <span data-i18n="per">за одну медаль</span></p><p data-i18n="p1t">Ленты ваших наград на глянцевых валиках. Носят вместо медалей на повседневной форме.</p><a class="btn btn--light" href="#order" data-pick="planka" data-i18n="make">Собрать такую</a><img src="assets/works/w05.webp" alt="" loading="lazy" width="800" height="748"></article>
-    <article class="cap"><h2 data-i18n="p2">Колодка</h2><p class="price"><b data-price="kolodka"></b> <span data-i18n="per">за одну медаль</span></p><p data-i18n="p2t">Пятиугольные колодки внахлёст, одним рядом. На каждой есть кольцо, на него вешается медаль.</p><a class="btn btn--light" href="#order" data-pick="kolodka" data-i18n="make">Собрать такую</a><img src="assets/works/w01.webp" alt="" loading="lazy" width="800" height="667"></article>
-    <article class="cap"><h2 data-i18n="p3">Квадропланка</h2><p class="price"><b data-price="kvadroplanka"></b> <span data-i18n="per">за одну медаль</span></p><p data-i18n="p3t">Прямоугольные ленты в золотистой рамке. Строгий ровный ряд.</p><a class="btn btn--light" href="#order" data-pick="kvadroplanka" data-i18n="make">Собрать такую</a><img src="assets/works/w07.webp" alt="" loading="lazy" width="800" height="679"></article>
-    <article class="cap"><h2 data-i18n="p4">Квадроколодка</h2><p class="price"><b data-price="kvadrokolodka"></b> <span data-i18n="per">за одну медаль</span></p><p data-i18n="p4t">Та же рамка, но с петлями: медали висят под своими лентами.</p><a class="btn btn--light" href="#order" data-pick="kvadrokolodka" data-i18n="make">Собрать такую</a><img src="assets/works/w04.webp" alt="" loading="lazy" width="770" height="800"></article>
-
-    <div class="bars" role="group" data-i18n-aria="bars" aria-label="Изделия"></div>
+  </div>
+  <div class="tabs" role="group" data-i18n-aria="bars" aria-label="Изделия">
+    <button type="button" aria-pressed="true"><b data-i18n="p1">Планка</b><span><i data-price="planka"></i> <span data-i18n="per">за одну медаль</span></span></button>
+    <button type="button" aria-pressed="false"><b data-i18n="p2">Колодка</b><span><i data-price="kolodka"></i> <span data-i18n="per">за одну медаль</span></span></button>
+    <button type="button" aria-pressed="false"><b data-i18n="p4">Квадроколодка</b><span><i data-price="kvadrokolodka"></i> <span data-i18n="per">за одну медаль</span></span></button>
   </div>
 </section>
 
@@ -73,48 +67,57 @@
 <section class="works" id="works">
   <div class="wrap head">
     <h2 data-i18n="wh">Наши работы</h2>
-    <p><span data-i18n="wt">Все планки и колодки на фото сделали мы. Нажмите на снимок, чтобы рассмотреть.</span> <a data-group data-i18n="wl">Больше фото в нашей группе Telegram</a></p>
+    <p><span data-i18n="wt">Планки и колодки на фото сделали мы. Нажмите на снимок, чтобы рассмотреть.</span> <a data-group data-i18n="wl">Больше фото в нашей группе Telegram</a></p>
   </div>
-  <div class="lane"><div class="lane__in"></div></div>
-  <div class="lane"><div class="lane__in"></div></div>
+  <div class="wrap medals">
+    <figure><button type="button" data-src="assets/works/m1.webp"><img src="assets/works/m1.webp" alt="" width="800" height="694" loading="lazy"></button><figcaption><b data-i18n="mt">Награды слева направо</b><ol>
+      <li data-i18n="m11">20 лет Вооружённым силам Узбекистана, 1992–2012</li><li data-i18n="m12">25 лет Юго-Западному особому военному округу, 1998–2023</li><li data-i18n="m13">25 лет Вооружённым силам Узбекистана, 1992–2017</li></ol></figcaption></figure>
+    <figure><button type="button" data-src="assets/works/m2.webp"><img src="assets/works/m2.webp" alt="" width="734" height="800" loading="lazy"></button><figcaption><b data-i18n="mt">Награды слева направо</b><ol>
+      <li data-i18n="m21">25 лет воинской части Пограничных войск СГБ Узбекистана</li><li data-i18n="m22">25 лет Совету командующих Пограничными войсками</li><li data-i18n="m23">«Защитник Отечества»</li><li data-i18n="m24">«За службу на границе», Термезский ордена Красной Звезды пограничный отряд</li></ol></figcaption></figure>
+    <figure><button type="button" data-src="assets/works/m3.webp"><img src="assets/works/m3.webp" alt="" width="770" height="800" loading="lazy"></button><figcaption><b data-i18n="mt">Награды слева направо</b><ol>
+      <li data-i18n="m31">30 лет Конституции Узбекистана</li><li data-i18n="m32">30 лет Прокуратуре Узбекистана</li><li data-i18n="m33">30 лет Государственной таможенной службе</li></ol></figcaption></figure>
+  </div>
+  <div class="lane" tabindex="0" role="group" data-i18n-aria="wh" aria-label="Наши работы"></div>
+  <div class="wrap lane__nav"><button type="button" id="lp" data-i18n-aria="prev" aria-label="Предыдущее фото">‹</button><button type="button" id="ln" data-i18n-aria="next" aria-label="Следующее фото">›</button><p id="lc"></p></div>
 </section>
 
-<!-- Конструктор -->
-<section class="order" id="order">
-  <div class="wrap head">
-    <h2 data-i18n="oh">Соберите свою</h2>
-    <p data-i18n="ot">Нажимайте на ленты: каждая добавляет одну медаль. Цена считается сразу.</p>
+<!-- Качество -->
+<section class="quality" id="quality">
+  <div class="wrap head"><h2 data-i18n="kh">Рассмотрите вблизи</h2><p data-i18n="kt">Разных лент больше полутора тысяч. Поэтому подбираем их по фото именно ваших медалей.</p></div>
+  <div class="wrap close">
+    <figure><img src="assets/works/r06.webp" alt="" width="800" height="594" loading="lazy"><figcaption><h3 data-i18n="k1">Лента к ленте</h3><p data-i18n="k1t">Ленты стоят вплотную, полосы ровные, сверху глянец.</p></figcaption></figure>
+    <figure><img src="assets/works/q3.webp" alt="" width="800" height="785" loading="lazy"><figcaption><h3 data-i18n="k2">Надёжные зажимы</h3><p data-i18n="k2t">Держат планку на форме с обратной стороны.</p></figcaption></figure>
+    <figure><img src="assets/works/r04.webp" alt="" width="800" height="679" loading="lazy"><figcaption><h3 data-i18n="k3">Петля под каждую медаль</h3><p data-i18n="k3t">У квадроколодки медали висят под своими лентами.</p></figcaption></figure>
   </div>
-  <form class="wrap build" id="form" novalidate>
-    <div class="build__view">
-      <canvas id="mini" aria-hidden="true"></canvas>
-      <p class="build__empty" id="empty" data-i18n="empty">Выберите первую ленту, и здесь появится ваше изделие.</p>
+</section>
+
+<!-- Заказ -->
+<section class="order" id="order">
+  <form class="wrap ask" id="form" novalidate>
+    <div class="ask__t"><h2 data-i18n="oh">Пришлите фото медалей</h2><p data-i18n="ot">Названия знать не нужно. Сфотографируйте медали вместе с лентами, остальное сделаем мы.</p>
+      <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><b data-i18n="f1">Добавить фото</b><span data-i18n="f1t">До 6 снимков. На компьютере можно перетащить сюда.</span></label>
+      <ul class="thumbs" id="thumbs"></ul>
     </div>
-    <div class="build__side">
+    <div class="ask__f">
       <fieldset class="kinds"><legend data-i18n="l1">Изделие</legend>
         <label><input type="radio" name="kind" value="planka" checked><span><b data-i18n="p1">Планка</b><small data-price="planka"></small></span></label>
         <label><input type="radio" name="kind" value="kolodka"><span><b data-i18n="p2">Колодка</b><small data-price="kolodka"></small></span></label>
-        <label><input type="radio" name="kind" value="kvadroplanka"><span><b data-i18n="p3">Квадропланка</b><small data-price="kvadroplanka"></small></span></label>
         <label><input type="radio" name="kind" value="kvadrokolodka"><span><b data-i18n="p4">Квадроколодка</b><small data-price="kvadrokolodka"></small></span></label>
       </fieldset>
-      <fieldset><legend data-i18n="l2">Добавить ленту</legend>
-        <div class="pal" id="pal"></div>
-        <p class="note" data-i18n="l2n">Расцветки для примера. Точные ленты подберём по названиям или фото ваших наград.</p>
+      <div class="field"><label for="num" data-i18n="l3">Сколько медалей</label><div class="num"><button type="button" data-step="-1" data-i18n-aria="less" aria-label="Меньше">−</button><input id="num" type="number" inputmode="numeric" min="1" max="99" value="4"><button type="button" data-step="1" data-i18n-aria="more" aria-label="Больше">+</button></div></div>
+      <fieldset class="ship"><legend data-i18n="l5">Как получить</legend>
+        <label><input type="radio" name="ship" value="self" checked><span><b data-i18n="d1">Заберу сам</b><small data-i18n="d1t">ТТЗ-1, стадион «Локомотив»</small></span></label>
+        <label><input type="radio" name="ship" value="uzpost"><span><b>UzPost</b><small id="uzp"></small></span></label>
+        <label><input type="radio" name="ship" value="bts"><span><b>BTS</b><small data-i18n="d3t">Цена зависит от места получения</small></span></label>
       </fieldset>
-      <fieldset><legend><span data-i18n="l3">Ваш набор</span>: <output id="count">0</output></legend>
-        <ul class="picked" id="picked"></ul>
-        <button class="text" type="button" id="clear" data-i18n="clear">Убрать все</button>
-      </fieldset>
-      <label class="field"><span data-i18n="l4">Какие у вас награды</span><textarea id="awards" rows="3" maxlength="700" data-i18n-ph="l4p" placeholder="Например: названия медалей в том порядке, как их носить"></textarea></label>
-      <fieldset class="ship"><legend data-i18n="l5">Доставка</legend>
-        <label><input type="radio" name="ship" value="UzPost" checked><span>UzPost</span></label>
-        <label><input type="radio" name="ship" value="BTS"><span>BTS</span></label>
-      </fieldset>
-      <label class="field"><span data-i18n="l6">Город или район</span><input id="city" type="text" maxlength="80" autocomplete="address-level2"></label>
-      <div class="total"><p><b id="sum"></b><span id="calc" aria-live="polite"></span></p>
-        <div class="row"><a class="btn btn--red" id="send" target="_blank" rel="noopener" data-i18n="send">Отправить в Telegram</a><button class="btn btn--line" type="button" id="copy" data-i18n="copy">Скопировать</button></div>
-        <p class="note" id="msg" role="status" data-i18n="sendn">Откроется чат с готовым текстом заказа. Проверьте его и нажмите «Отправить».</p>
-      </div>
+      <label class="field" id="cityf" hidden><span data-i18n="l6">Город или район</span><input id="city" type="text" maxlength="80" autocomplete="address-level2"></label>
+      <label class="field" id="whof" hidden><span data-i18n="l7">Ваш телефон или ник в Telegram</span><input id="who" type="text" maxlength="80" autocomplete="tel"></label>
+      <label class="field"><span data-i18n="l4">Комментарий, если нужно</span><textarea id="note" rows="2" maxlength="700"></textarea></label>
+      <input class="hp" id="site" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="total"><p aria-live="polite"><b id="sum"></b><span id="calc"></span></p>
+        <button class="btn btn--red" id="send" type="submit" data-i18n="send">Отправить заказ</button>
+        <p class="note" id="msg" role="status"></p>
+        <p class="note"><a data-tg data-i18n="direct">Или напишите нам сразу в Telegram</a></p></div>
     </div>
   </form>
 </section>
@@ -130,22 +133,26 @@
 <section class="how" id="how">
   <div class="wrap head"><h2 data-i18n="hh">Как проходит заказ</h2></div>
   <ol class="wrap steps">
-    <li><i></i><h3 data-i18n="s1">Вы пишете нам</h3><p data-i18n="s1t">Пришлите в Telegram список наград или их фото. Можно прямо из конструктора.</p></li>
+    <li><i></i><h3 data-i18n="s1">Вы пишете нам</h3><p data-i18n="s1t">Пришлите фото медалей через форму или в Telegram.</p></li>
     <li><i></i><h3 data-i18n="s2">Согласуем</h3><p data-i18n="s2t">Уточним порядок лент, изделие и итоговую цену.</p></li>
     <li><i></i><h3 data-i18n="s3">Предоплата</h3><p data-i18n="s3t">Перевод на карту. Реквизиты пришлём только в личном чате @planka_uz.</p></li>
     <li><i></i><h3 data-i18n="s4">Делаем</h3><p data-i18n="s4t">Начинаем работу сразу после оплаты.</p></li>
-    <li><i></i><h3 data-i18n="s5">Отправляем</h3><p data-i18n="s5t">По всему Узбекистану, UzPost или BTS. Выбираете вы.</p></li>
+    <li><i></i><h3 data-i18n="s5">Отдаём</h3><p data-i18n="s5t">По всему Узбекистану. Или заберёте сами.</p></li>
   </ol>
+  <div class="wrap ways"><h3 data-i18n="dh">Три способа получить заказ</h3><dl>
+    <div><dt data-i18n="d1">Заберу сам</dt><dd data-i18n="d1t">ТТЗ-1, стадион «Локомотив»</dd></div>
+    <div><dt>UzPost</dt><dd id="uzp2"></dd></div>
+    <div><dt>BTS</dt><dd data-i18n="d3t">Цена зависит от места получения</dd></div></dl></div>
   <div class="wrap faq">
     <details><summary data-i18n="q1">Делаете планки для наград других стран?</summary><p data-i18n="a1">Да, изготавливаем для медалей любых государств.</p></details>
     <details><summary data-i18n="q2">Не помню, как называется медаль. Что делать?</summary><p data-i18n="a2">Сфотографируйте её вместе с лентой и пришлите в Telegram. Подберём по фото.</p></details>
-    <details><summary data-i18n="q3">Доставка входит в цену?</summary><p data-i18n="a3">Нет, на сайте указана цена самого изделия. Стоимость доставки уточним в переписке.</p></details>
   </div>
 </section>
 
 <!-- Контакты -->
 <section class="contacts" id="contacts">
   <div class="wrap contacts__in">
+    <img class="crest" src="assets/brand/logo-720.webp" alt="planka_uz by_tr" width="720" height="720" loading="lazy">
     <h2 data-i18n="ch">Напишите нам</h2>
     <div class="links">
       <a data-tg><span>Telegram</span><b>@planka_uz</b></a>
@@ -160,13 +167,9 @@
 </section>
 </main>
 
-<footer class="foot"><div class="wrap"><span>planka_uz</span><span data-i18n="foot">3D-модели на сайте показывают вид изделий, на фотографиях настоящие работы.</span></div></footer>
+<footer class="foot"><div class="wrap"><span>planka_uz</span><span data-i18n="foot">3D-модели показывают вид изделий, на фотографиях настоящие работы.</span></div></footer>
 
 <dialog class="box" id="box"><button type="button" class="box__x" data-i18n-aria="close" aria-label="Закрыть">×</button><button type="button" class="box__p" data-i18n-aria="prev" aria-label="Предыдущее фото">‹</button><img alt=""><button type="button" class="box__n" data-i18n-aria="next" aria-label="Следующее фото">›</button></dialog>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0BE"/><stop offset=".35" stop-color="#D9A33A"/><stop offset=".6" stop-color="#8F5F16"/><stop offset="1" stop-color="#F0CB6B"/></linearGradient>
-  <symbol id="mark" viewBox="0 0 64 72"><path d="M10 2h44l8 42-30 26L2 44z" fill="url(#g)"/><path d="M13 6h38l7 36-26 21.5L6 42z" fill="#1673C6"/><path d="M24.5 6h15v51.3L32 63.5l-7.5-6.2z" fill="#fff"/><path d="M39.5 6H51l7 36-18.5 15.3z" fill="#168049"/><path d="M22 6h4v52.5l-4-3.3zM38 6h4v49.2l-4 3.3z" fill="#C4071F"/><path d="M13 6h38l1.2 6H11.800z" fill="#000" opacity=".22"/></symbol>
-</defs></svg>
 </body>
 </html>

@@ -12,7 +12,8 @@ window.PLANKA = {
   map: "https://www.google.com/maps/search/?api=1&query=Lokomotiv+stadium+Tashkent",
 
   // цена в сумах за одну штуку (одна штука = одна медаль)
-  prices: { planka: 30000, kolodka: 70000, kvadroplanka: 30000, kvadrokolodka: 70000 },
+  prices: { planka: 30000, kolodka: 70000, kvadrokolodka: 70000 },
+  uzpost: 16000,                 // доставка UzPost, сум
 
   // Основатель. Блок появится на сайте сам, когда заполнены имя и цитата.
   // Фото положите в assets/ и впишите путь, например "assets/founder.webp"

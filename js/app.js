@@ -13,10 +13,11 @@
   safe("links", () => {
     $$("[data-tg]").forEach((a) => { a.href = "https://t.me/" + C.telegram; a.target = "_blank"; a.rel = "noopener"; });
     $$("[data-group]").forEach((a) => { a.href = "https://t.me/" + C.group; a.target = "_blank"; a.rel = "noopener"; });
-    $$("[data-tel]").forEach((a) => (a.href = "tel:" + C.phone)); $("[data-teltext]").textContent = C.phoneText; $("[data-map]").href = C.map;
+    $$("[data-tel]").forEach((a) => (a.href = "tel:" + C.phone)); $("[data-teltext]").textContent = C.phoneText; $$("[data-map]").forEach((a) => (a.href = C.map));
+    $("[data-route]").href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(C.point);
     if (C.instagram) { const a = $("[data-ig]"); a.hidden = false; a.href = "https://www.instagram.com/" + C.instagram + "/"; a.target = "_blank"; a.rel = "noopener"; $("[data-igtext]").textContent = "@" + C.instagram; }
   });
-  const ATTR = [["i18n", null], ["i18nAria", "aria-label"], ["i18nPh", "placeholder"]];
+  const ATTR = [["i18n", null], ["i18nAria", "aria-label"], ["i18nPh", "placeholder"], ["i18nTitle", "title"]];
   safe("collect", () => ATTR.forEach(([d, at]) => $$(`[data-${d.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}]`).forEach((e) => { const k = e.dataset[d]; I18N.ru[k] = at ? e.getAttribute(at) : e.textContent; })));
   function setLang(l) {
     lang = l; store.set("lang", l); root.lang = LANGS[l];
@@ -24,6 +25,7 @@
     document.body.lang = l === "uzc" ? "ru" : LANGS[l]; root.classList.toggle("cyr", l === "uzc"); $("#lang").value = l; document.title = L().title;
     ATTR.forEach(([d, at]) => $$(`[data-${d.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}]`).forEach((e) => { const t = L()[e.dataset[d]] ?? I18N.ru[e.dataset[d]]; at ? e.setAttribute(at, t) : (e.textContent = t); }));
     $$("[data-price]").forEach((e) => (e.textContent = fmt(C.prices[e.dataset.price]) + "\u00a0" + L().sum));
+    const mapSrc = `https://www.google.com/maps?q=${C.point}&z=17&hl=${l === "ru" ? "ru" : "uz"}&output=embed`; if ($("#gmap").src !== mapSrc) $("#gmap").src = mapSrc;
     onLang.forEach((f) => safe("lang", f));
   }
   $("#lang").addEventListener("change", (e) => setLang(e.target.value));
@@ -120,7 +122,7 @@
       el("sum").textContent = `${fmt(total())}\u00a0${l.sum}`;
       el("calc").textContent = `${n} × ${fmt(C.prices[val("kind")])}${ship === "uzpost" ? ` + ${fmt(C.uzpost)}` : ""}, ${ship === "uzpost" ? l.withship : ship === "bts" ? l.btsship : l.noship}`;
       el("uzp").textContent = el("uzp2").textContent = `${fmt(C.uzpost)}\u00a0${l.sum}`;
-      el("cityf").hidden = ship === "self"; el("whof").hidden = !bot;
+      el("cityf").hidden = ship === "self"; el("selfmap").hidden = ship !== "self"; el("whof").hidden = !bot;
       el("msg").textContent = msg ? l[msg] : bot ? "" : l[canShare() ? "hintShare" : pics.length ? "hintPhotos" : "hintChat"];
       el("send").disabled = busy || loading > 0;
       $$("button", el("thumbs")).forEach((b) => b.setAttribute("aria-label", l.del));

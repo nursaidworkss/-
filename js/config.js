@@ -9,7 +9,9 @@ window.PLANKA = {
   instagram: "",                 // впишите ник без @, и кнопка появится
   phone: "+998970392003",
   phoneText: "+998 97 039 20 03",
-  map: "https://www.google.com/maps/search/?api=1&query=Lokomotiv+stadium+Tashkent",
+  // точка самовывоза: карточка «Planka_uz. Ko'krak nishonlari plankalari» в Google Картах
+  map: "https://www.google.com/maps/search/?api=1&query=Planka_uz.%20Ko%27krak%20nishonlari%20plankalari%20997V%2B2M5%20Tashkent",
+  point: "41.3625147,69.3942311",
 
   // цена в сумах за одну штуку (одна штука = одна медаль)
   prices: { planka: 30000, kolodka: 70000, kvadrokolodka: 70000 },

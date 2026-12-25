@@ -17,13 +17,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&family=Fira+Sans+Extra+Condensed:wght@800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="js/config.js?v=14"></script>
-<script defer src="js/ribbons.js?v=14"></script>
-<script defer src="js/gl.js?v=14"></script>
-<script defer src="js/i18n.js?v=14"></script>
-<script defer src="js/app.js?v=14"></script>
+<script defer src="js/config.js?v=15"></script>
+<script defer src="js/ribbons.js?v=15"></script>
+<script defer src="js/gl.js?v=15"></script>
+<script defer src="js/i18n.js?v=15"></script>
+<script defer src="js/app.js?v=15"></script>
 </head>
 <body>
 <a class="skip" href="#works" data-i18n="skip">Перейти к работам</a>
@@ -106,10 +106,11 @@
       </fieldset>
       <div class="field"><label for="num" data-i18n="l3">Сколько медалей</label><div class="num"><button type="button" data-step="-1" data-i18n-aria="less" aria-label="Меньше">−</button><input id="num" type="number" inputmode="numeric" min="1" max="99" value="4"><button type="button" data-step="1" data-i18n-aria="more" aria-label="Больше">+</button></div></div>
       <fieldset class="ship"><legend data-i18n="l5">Как получить</legend>
-        <label><input type="radio" name="ship" value="self" checked><span><b data-i18n="d1">Заберу сам</b><small data-i18n="d1t">ТТЗ-1, стадион «Локомотив»</small></span></label>
+        <label><input type="radio" name="ship" value="self" checked><span><b data-i18n="d1">Заберу сам</b><small data-i18n="d1t">ТТЗ-1, рядом со стадионом «Локомотив»</small></span></label>
         <label><input type="radio" name="ship" value="uzpost"><span><b>UzPost</b><small id="uzp"></small></span></label>
         <label><input type="radio" name="ship" value="bts"><span><b>BTS</b><small data-i18n="d3t">Цена зависит от места получения</small></span></label>
       </fieldset>
+      <p class="note selfmap" id="selfmap"><a data-map target="_blank" rel="noopener" data-i18n="point">Показать точку самовывоза на карте</a></p>
       <label class="field" id="cityf" hidden><span data-i18n="l6">Город или район</span><input id="city" type="text" maxlength="80" autocomplete="address-level2"></label>
       <label class="field" id="whof" hidden><span data-i18n="l7">Ваш телефон или ник в Telegram</span><input id="who" type="text" maxlength="80" autocomplete="tel"></label>
       <label class="field"><span data-i18n="l4">Комментарий, если нужно</span><textarea id="note" rows="2" maxlength="700"></textarea></label>
@@ -140,9 +141,12 @@
     <li><i></i><h3 data-i18n="s5">Отдаём</h3><p data-i18n="s5t">По всему Узбекистану. Или заберёте сами.</p></li>
   </ol>
   <div class="wrap ways"><h3 data-i18n="dh">Три способа получить заказ</h3><dl>
-    <div><dt data-i18n="d1">Заберу сам</dt><dd data-i18n="d1t">ТТЗ-1, стадион «Локомотив»</dd></div>
+    <div><dt data-i18n="d1">Заберу сам</dt><dd data-i18n="d1t">ТТЗ-1, рядом со стадионом «Локомотив»</dd></div>
     <div><dt>UzPost</dt><dd id="uzp2"></dd></div>
-    <div><dt>BTS</dt><dd data-i18n="d3t">Цена зависит от места получения</dd></div></dl></div>
+    <div><dt>BTS</dt><dd data-i18n="d3t">Цена зависит от места получения</dd></div></dl>
+    <div class="pick"><iframe id="gmap" title="Карта: точка самовывоза planka_uz" data-i18n-title="mapt" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div><h3 data-i18n="ph">Забрать самому можно здесь</h3><p data-i18n="pt">Ташкент, ТТЗ-1, рядом со стадионом «Локомотив». На карте точка называется Planka_uz.</p>
+        <div class="row"><a class="btn btn--red" data-route target="_blank" rel="noopener" data-i18n="route">Проложить маршрут</a><a class="btn btn--line" data-map target="_blank" rel="noopener" data-i18n="map">Открыть на карте</a></div></div></div></div>
   <div class="wrap faq">
     <details><summary data-i18n="q1">Делаете планки для наград других стран?</summary><p data-i18n="a1">Да, изготавливаем для медалей любых государств.</p></details>
     <details><summary data-i18n="q2">Не помню, как называется медаль. Что делать?</summary><p data-i18n="a2">Сфотографируйте её вместе с лентой и пришлите в Telegram. Подберём по фото.</p></details>
@@ -160,7 +164,7 @@
       <a data-ig hidden><span>Instagram</span><b data-igtext></b></a>
     </div>
     <dl>
-      <div><dt data-i18n="c1">Адрес</dt><dd><span data-i18n="c1t">Ташкент, ТТЗ-1, стадион «Локомотив»</span><br><a data-map target="_blank" rel="noopener" data-i18n="map">Открыть на карте</a></dd></div>
+      <div><dt data-i18n="c1">Адрес</dt><dd><span data-i18n="c1t">Ташкент, ТТЗ-1, рядом со стадионом «Локомотив»</span><br><a data-map target="_blank" rel="noopener" data-i18n="map">Открыть на карте</a></dd></div>
       <div><dt data-i18n="c2">Часы работы</dt><dd data-i18n="c2t">Будни круглосуточно, в выходные до 22:00</dd></div>
     </dl>
   </div>

@@ -26,16 +26,16 @@ window.I18N = {
     kh: "Yaqindan ko‘ring", kt: "Lentalarning bir yarim mingdan ortiq turi bor. Shuning uchun ularni aynan sizning medallaringiz rasmiga qarab tanlaymiz.", k1: "Lentalar bir-biriga zich", k1t: "Lentalar zich joylashgan, chiziqlari tekis, usti yaltiroq.", k2: "Mustahkam qisqichlar", k2t: "Plankani formada orqa tomondan ushlab turadi.", k3: "Har bir medalga alohida halqa", k3t: "Kvadrokolodkada medallar o‘z lentasi ostida osilib turadi.",
     oh: "Medallar rasmini yuboring", ot: "Nomlarini bilish shart emas. Medallarni lentalari bilan birga rasmga oling, qolganini o‘zimiz qilamiz.", f1: "Rasm qo‘shish", f1t: "6 tagacha rasm. Kompyuterda shu yerga sudrab olib kelish mumkin.",
     l1: "Mahsulot", l3: "Nechta medal", l4: "Izoh, kerak bo‘lsa", l5: "Qanday olasiz", l6: "Shahar yoki tuman", l7: "Telefoningiz yoki Telegram nomingiz", less: "Kamroq", more: "Ko‘proq",
-    d1: "O‘zim olib ketaman", d1t: "TTZ-1, «Lokomotiv» stadioni", d3t: "Narxi olish joyiga bog‘liq", dh: "Buyurtmani olishning uchta usuli", send: "Buyurtmani yuborish", direct: "Yoki bizga hoziroq Telegram orqali yozing",
+    d1: "O‘zim olib ketaman", d1t: "TTZ-1, «Lokomotiv» stadioni yonida", d3t: "Narxi olish joyiga bog‘liq", dh: "Buyurtmani olishning uchta usuli", send: "Buyurtmani yuborish", direct: "Yoki bizga hoziroq Telegram orqali yozing",
     rh: "Fikrlar", hh: "Buyurtma qanday o‘tadi", s1: "Bizga yozasiz", s1t: "Medallar rasmini forma yoki Telegram orqali yuboring.", s2: "Kelishamiz", s2t: "Lentalar tartibi, mahsulot va yakuniy narxni aniqlaymiz.", s3: "Oldindan to‘lov", s3t: "Kartaga o‘tkazma. Rekvizitlarni faqat @planka_uz shaxsiy chatida yuboramiz.", s4: "Tayyorlaymiz", s4t: "To‘lovdan so‘ng darhol ishni boshlaymiz.", s5: "Topshiramiz", s5t: "Butun O‘zbekiston bo‘ylab yuboramiz. Yoki o‘zingiz olib ketasiz.",
     q1: "Boshqa davlatlar mukofotlari uchun ham tayyorlaysizmi?", a1: "Ha, barcha davlatlar medallari uchun tayyorlaymiz.", q2: "Medal nomini eslolmayman. Nima qilay?", a2: "Uni lentasi bilan rasmga olib, Telegram orqali yuboring. Rasm bo‘yicha tanlaymiz.",
-    ch: "Bizga yozing", tel: "Telefon", c1: "Manzil", c1t: "Toshkent, TTZ-1, «Lokomotiv» stadioni", map: "Xaritada ochish", c2: "Ish vaqti", c2t: "Ish kunlari kecha-yu kunduz, dam olish kunlari 22:00 gacha",
+    ch: "Bizga yozing", tel: "Telefon", c1: "Manzil", c1t: "Toshkent, TTZ-1, «Lokomotiv» stadioni yonida", map: "Xaritada ochish", mapt: "Xarita: planka_uz olib ketish joyi", point: "Olib ketish joyini xaritada ko‘rsatish", ph: "Buyurtmani shu yerdan olib ketasiz", pt: "Toshkent, TTZ-1, «Lokomotiv» stadioni yonida. Xaritada joy nomi Planka_uz.", route: "Yo‘l ko‘rsatish", c2: "Ish vaqti", c2t: "Ish kunlari kecha-yu kunduz, dam olish kunlari 22:00 gacha",
     foot: "3D modellar mahsulot ko‘rinishini bildiradi, rasmlarda haqiqiy ishlarimiz.", close: "Yopish", prev: "Oldingi rasm", next: "Keyingi rasm",
   },
 };
 (function () {
   // Латиница → кириллица. Имена, ники и названия служб не трогаем.
-  const KEEP = /(@?planka_uz|Telegram|UzPost|BTS|3D)/, SPECIAL = { konstitutsiya: "конституция", kompyuter: "компьютер" };
+  const KEEP = /(@?[Pp]lanka_uz|Telegram|UzPost|BTS|3D)/, SPECIAL = { konstitutsiya: "конституция", kompyuter: "компьютер" };
   const TWO = { "o‘": "ў", "g‘": "ғ", sh: "ш", ch: "ч", yo: "ё", yu: "ю", ya: "я", ye: "е" };
   const ONE = { a: "а", b: "б", d: "д", e: "е", f: "ф", g: "г", h: "ҳ", i: "и", j: "ж", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", q: "қ", r: "р", s: "с", t: "т", u: "у", v: "в", x: "х", y: "й", z: "з", c: "ц", "’": "ъ" };
   const up = (src, out) => (src[0] !== src[0].toLowerCase() ? (src.length > 1 && src === src.toUpperCase() && src[1] !== "‘" ? out.toUpperCase() : out[0].toUpperCase() + out.slice(1)) : out);

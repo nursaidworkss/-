@@ -105,7 +105,6 @@
     cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); on = false; root.classList.remove("gl"); });
     go();
   });
-  const PL = (window.PL = { $, $$, el, C, L, fmt, safe, onLang, drawProduct, spinner, reduce });
   safe("top", () => { const h = $(".top"), f = () => h.classList.toggle("is-solid", scrollY > 40); addEventListener("scroll", f, { passive: true }); f(); });
 
   /* ---------- Работы: стрелки, колесо вбок, перетаскивание мышью, палец ---------- */
@@ -142,14 +141,14 @@
     box.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") open(at - 1); if (e.key === "ArrowRight") open(at + 1); });
   });
 
-  /* ---------- Фото клиента: общие для примерки и заказа ---------- */
+  /* ---------- Фото клиента ---------- */
   const bag = { MAX: 6, pics: [], subs: [], on(f) { this.subs.push(f); }, tell() { this.subs.forEach((f) => safe("bag", f)); } };
   {
     // уменьшаем снимок до 1600 px: быстрее уходит и пропадают GPS-данные из файла
     async function shrink(f) {
       const url = URL.createObjectURL(f);
       try {
-        const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); const lim = 3600000 / 4 * 3 / (bag.MAX + 1);
+        const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); const lim = 3600000 / 4 * 3 / bag.MAX;
         for (const [side, q] of [[1600, .85], [1600, .7], [1280, .65], [1000, .55]]) {
           const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
           const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
@@ -166,15 +165,13 @@
     bag.clear = () => { const old = bag.pics; bag.pics = []; bag.msg = ""; bag.tell(); old.forEach((p) => URL.revokeObjectURL(p.url)); };
   }
 
-  PL.bag = bag;
-
   /* ---------- Заказ с фото ---------- */
   safe("order", () => {
-    const form = el("form"), val = (n) => $(`[name=${n}]:checked`).value, pics = () => bag.pics, tried = () => (PL.fit ? PL.fit.count() : 0);
-    let bot = false, busy = false, note = "", id = "", shot = null;
+    const form = el("form"), val = (n) => $(`[name=${n}]:checked`).value, pics = () => bag.pics;
+    let bot = false, busy = false, note = "", id = "";
     const loading = () => (bag.loading || 0) > 0, newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
     const count = () => Math.max(1, Math.min(99, Math.round(+el("num").value) || 1));
-    const files = () => [...(shot ? [new File([shot], "primerka.jpg", { type: "image/jpeg" })] : []), ...pics().map((p, i) => new File([p.blob], `medal${i + 1}.jpg`, { type: "image/jpeg" }))];
+    const files = () => pics().map((p, i) => new File([p.blob], `medal${i + 1}.jpg`, { type: "image/jpeg" }));
     const canShare = () => pics().length > 0 && matchMedia("(pointer:coarse)").matches && !!navigator.canShare && navigator.canShare({ files: files() });
     const total = () => count() * C.prices[val("kind")] + (val("ship") === "uzpost" ? C.uzpost : 0);
     // телефон или ник: то, по чему действительно можно ответить
@@ -185,14 +182,12 @@
       el("calc").textContent = `${n} × ${fmt(C.prices[val("kind")])}${ship === "uzpost" ? ` + ${fmt(C.uzpost)}` : ""}, ${ship === "uzpost" ? l.withship : ship === "bts" ? l.btsship : l.noship}`;
       el("uzp").textContent = el("uzp2").textContent = `${fmt(C.uzpost)}\u00a0${l.sum}`;
       el("cityf").hidden = ship === "self"; el("selfmap").hidden = ship !== "self"; el("whof").hidden = !bot;
-      el("tried").textContent = tried() ? `${l.tried} ${tried()}` : "";
       el("msg").textContent = msg ? l[msg] : bot ? "" : l[canShare() ? "hintShare" : pics().length ? "hintPhotos" : "hintChat"];
       el("send").disabled = busy || loading();
       $$("button", el("thumbs")).forEach((b) => b.setAttribute("aria-label", l.del));
     }
     function thumbs() { el("thumbs").replaceChildren(...pics().map((p) => { const li = document.createElement("li"), im = new Image(), b = document.createElement("button"); im.src = p.url; im.alt = ""; b.type = "button"; b.onclick = () => { bag.remove(p); el("files").focus({ preventScroll: true }); }; li.append(im, b); return li; })); }
-    bag.wait = () => render("adding"); bag.on(() => { thumbs(); render(bag.msg); }); PL.refresh = () => render(note);
-    PL.take = (kind, n) => { $(`[name=kind][value=${kind}]`).checked = true; if (n) el("num").value = n; render(); };
+    bag.wait = () => render("adding"); bag.on(() => { thumbs(); render(bag.msg); });
     el("files").addEventListener("change", async (e) => { const l = [...e.target.files]; e.target.value = ""; await bag.add(l); });
     const drop = el("drop"); ["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add("is-over"); })); ["dragleave", "drop"].forEach((n) => drop.addEventListener(n, () => drop.classList.remove("is-over")));
     drop.addEventListener("drop", (e) => { e.preventDefault(); bag.add([...e.dataTransfer.files]); });
@@ -211,11 +206,11 @@
         if (!contactOk(el("who").value.trim())) { el("who").classList.add("is-bad"); el("who").setAttribute("aria-invalid", "true"); render("nowho"); return el("who").focus(); }
         busy = true; id = id || newId(); render("sending");
         try {
-          const pre = tried() ? await PL.fit.blob() : null, photos = await Promise.all(pics().map((p) => b64(p.blob)));
-          const r = await fetch("/api/order", { method: "POST", signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, lang, kind: val("kind"), count: count(), ship: val("ship"), city: val("ship") === "self" ? "" : el("city").value, who: el("who").value, note: el("note").value, site: el("site").value, tried: pre ? tried() : 0, preview: pre ? await b64(pre) : "", photos }) });
+          const photos = await Promise.all(pics().map((p) => b64(p.blob)));
+          const r = await fetch("/api/order", { method: "POST", signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, lang, kind: val("kind"), count: count(), ship: val("ship"), city: val("ship") === "self" ? "" : el("city").value, who: el("who").value, note: el("note").value, site: el("site").value, photos }) });
           if (r.status === 429) { busy = false; return render("many"); }
           const j = await r.json(); if (!r.ok || !j.ok) throw 0; busy = false; id = ""; doneNo = j.no || ""; donePics = j.photos !== false;
-          bag.clear(); PL.fit && PL.fit.clear(); el("note").value = ""; try { sessionStorage.removeItem("planka.note"); } catch {} render();
+          bag.clear(); el("note").value = ""; try { sessionStorage.removeItem("planka.note"); } catch {} render();
           form.hidden = true; el("done").hidden = false; done(); el("doneh").focus({ preventScroll: true }); $("#order").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
         } catch { busy = false; render("fail"); }
         return;
@@ -224,8 +219,6 @@
       window.open(chat(text()), "_blank", "noopener");
     }
     form.addEventListener("submit", submit);
-    // картинку примерки готовим заранее: «Поделиться» должно сработать сразу по нажатию
-    let tm = 0; const prep = () => { clearTimeout(tm); tm = setTimeout(async () => { shot = tried() ? await PL.fit.blob() : null; }, 1400); }; const r0 = PL.refresh; PL.refresh = () => { r0(); if (!bot) prep(); };
     el("again").onclick = () => { doneNo = ""; el("done").hidden = true; form.hidden = false; render(); };
     $$("[data-step]").forEach((b) => b.addEventListener("click", () => { el("num").value = Math.max(1, Math.min(99, count() + +b.dataset.step)); render(); }));
     el("num").addEventListener("input", () => render()); el("num").addEventListener("change", () => { el("num").value = count(); render(); });
@@ -235,7 +228,7 @@
   });
 
   /* ---------- Быстрые кнопки внизу на телефоне: между первым экраном и формой ---------- */
-  safe("dock", () => { const d = $(".dock"), hide = new Set(), io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? hide.add(e.target) : hide.delete(e.target))); const off = hide.size > 0; d.classList.toggle("is-on", !off); d.inert = off; }); ["#show", "#order", "#contacts", "#fit"].forEach((s) => io.observe($(s))); });
+  safe("dock", () => { const d = $(".dock"), hide = new Set(), io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? hide.add(e.target) : hide.delete(e.target))); const off = hide.size > 0; d.classList.toggle("is-on", !off); d.inert = off; }); ["#show", "#order", "#contacts"].forEach((s) => io.observe($(s))); });
 
   /* ---------- Лента между разделами: едет вместе с прокруткой ---------- */
   safe("band", () => { const b = $(".band div"), ids = ["flag", "navy3", "guard", "red3", "sky", "maroon", "green", "navy2", "grey", "amber"]; [...ids, ...ids].forEach((i) => { const s = document.createElement("i"); s.style.background = RIBBONS.css(RIBBONS.by[i]); b.append(s); }); });

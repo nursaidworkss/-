@@ -158,7 +158,6 @@
       const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       return t;
     }
-    drop(id) { if (this.tex[id]) { this.gl.deleteTexture(this.tex[id]); delete this.tex[id]; } }
     begin() {
       const gl = this.gl, dpr = min(devicePixelRatio || 1, 2), w = this.cv.clientWidth, h = this.cv.clientHeight, W = Math.round(w * dpr), H = Math.round(h * dpr);
       if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }

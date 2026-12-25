@@ -29,12 +29,11 @@ module.exports = async (req, res) => {
   const key = /^[\w-]{8,60}$/.test(b.id || "") ? b.id : `${now}${Math.random()}`, day = new Date(now + 5 * 3600000).toISOString().slice(2, 10).split("-").reverse().slice(0, 2).join("");
   if (done.has(key)) return res.status(200).json(done.get(key));
   const no = `${day}-${createHash("sha256").update(key).digest("hex").slice(0, 4).toUpperCase()}`;
-  const tried = Number.isInteger(b.tried) && b.tried > 0 && b.tried <= 24 && typeof b.preview === "string" && b.preview ? b.tried : 0;
-  const files = [...(tried ? [b.preview] : []), ...photos].map((p) => (typeof p === "string" ? Buffer.from(p, "base64") : Buffer.alloc(0)));
+  const files = photos.map((p) => (typeof p === "string" ? Buffer.from(p, "base64") : Buffer.alloc(0)));
   if (files.some((f) => f.length < 100 || f[0] !== 0xff || f[1] !== 0xd8)) return res.status(400).json({ ok: false }); // только JPEG
   list.push(now); hits.set(ip, list); if (hits.size > 5000) hits.clear();
 
-  const text = [`Новый заказ ${no}`, `Изделие: ${KINDS[b.kind]}`, `Медалей: ${n}`, `Получение: ${SHIPS[b.ship]}`, city && `Город: ${city}`, `Связь: ${who}`, note && `Комментарий: ${note}`, `Язык: ${{ ru: "русский", uz: "узбекский", uzc: "узбекский, кириллица" }[b.lang] || "русский"}`, `Фото: ${photos.length}`, tried && `Примерка на первом снимке, лент: ${tried}`].filter(Boolean).join("\n");
+  const text = [`Новый заказ ${no}`, `Изделие: ${KINDS[b.kind]}`, `Медалей: ${n}`, `Получение: ${SHIPS[b.ship]}`, city && `Город: ${city}`, `Связь: ${who}`, note && `Комментарий: ${note}`, `Язык: ${{ ru: "русский", uz: "узбекский", uzc: "узбекский, кириллица" }[b.lang] || "русский"}`, `Фото: ${photos.length}`].filter(Boolean).join("\n");
   const call = async (method, body, json) => {
     const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: "POST", body, headers: json ? { "Content-Type": "application/json" } : undefined, signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error(`${method} ${r.status}`); // адрес с токеном в журнал не пишем

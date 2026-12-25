@@ -19,14 +19,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&family=Fira+Sans+Extra+Condensed:wght@800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/style.css?v=23">
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="js/config.js?v=22"></script>
-<script defer src="js/ribbons.js?v=22"></script>
-<script defer src="js/gl.js?v=22"></script>
-<script defer src="js/i18n.js?v=22"></script>
-<script defer src="js/app.js?v=22"></script>
-<script defer src="js/fit.js?v=22"></script>
+<script defer src="js/config.js?v=23"></script>
+<script defer src="js/ribbons.js?v=23"></script>
+<script defer src="js/gl.js?v=23"></script>
+<script defer src="js/i18n.js?v=23"></script>
+<script defer src="js/app.js?v=23"></script>
 </head>
 <body>
 <a class="skip" href="#works" data-i18n="skip">Перейти к работам</a>
@@ -97,35 +96,12 @@
   </div>
 </section>
 
-<!-- Примерка: ленты снимаются с фото клиента -->
-<section class="fit" id="fit">
-  <div class="wrap head"><h2 data-i18n="fh">Примерьте свои ленты</h2><p data-i18n="ft">Проведите по фото поперёк ленты, от края до края. Сайт прочитает полосы и соберёт ваше изделие в 3D.</p></div>
-  <div class="wrap fit__in">
-    <div class="fit__l">
-      <div class="fit__empty"><label class="btn btn--red"><input type="file" id="fitfile" accept="image/*" multiple><span data-i18n="ff">Добавить фото медалей</span></label><button type="button" class="btn btn--line" id="fitdemo" data-i18n="fd">Показать на примере</button><p data-i18n="fp">Фото остаются на вашем устройстве, пока вы сами не отправите заказ.</p></div>
-      <div class="fit__pic" id="fitpic"><img alt="" draggable="false"><svg aria-hidden="true"></svg></div>
-      <div class="fit__shots" id="fitshots" hidden></div>
-      <p class="fit__msg" id="fitmsg" role="status"></p>
-    </div>
-    <div class="fit__r">
-      <div class="fit__stage"><canvas id="fitcv" aria-hidden="true"></canvas>
-        <p class="fit__ph" data-i18n="fe">Здесь появится ваше изделие</p><p class="fit__no" data-i18n="fn">Ваш браузер не показывает 3D. Отправьте фото через форму ниже, соберём без примерки.</p>
-        <div class="seg" role="group" data-i18n-aria="bars" aria-label="Изделия"><button type="button" data-fitkind="planka" aria-pressed="true" data-i18n="p1">Планка</button><button type="button" data-fitkind="kolodka" aria-pressed="false" data-i18n="p2">Колодка</button><button type="button" data-fitkind="kvadrokolodka" aria-pressed="false" data-i18n="p4">Квадроколодка</button></div>
-        <button type="button" class="fit__open" id="fitopen"></button></div>
-      <div class="fit__list" id="fitlist"></div>
-      <div class="fit__edit" id="fitedit" hidden><button type="button" id="fitl" data-i18n="fl">Левее</button><button type="button" id="fitr" data-i18n="fr">Правее</button><button type="button" id="fitturn" data-i18n="fu">Полосы поперёк</button><button type="button" id="fitdel" data-i18n="fx">Убрать</button></div>
-      <div class="fit__go"><p><b id="fitsum"></b><span data-i18n="fa">Вид примерный. Ленты и порядок уточним с вами до начала работы.</span></p><a class="btn btn--red" href="#order" id="fitgo" data-i18n="fg">Заказать такое</a></div>
-    </div>
-  </div>
-</section>
-
 <!-- Заказ -->
 <section class="order" id="order">
   <form class="wrap ask" id="form" novalidate>
     <div class="ask__t"><h2 data-i18n="oh">Пришлите фото медалей</h2><p data-i18n="ot">Названия знать не нужно. Сфотографируйте медали вместе с лентами, остальное сделаем мы.</p>
       <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><b data-i18n="f1">Добавить фото</b><span data-i18n="f1t">До 6 снимков. На компьютере можно перетащить сюда.</span></label>
       <ul class="thumbs" id="thumbs"></ul>
-      <p class="note" id="tried"></p>
     </div>
     <div class="ask__f">
       <fieldset class="kinds"><legend data-i18n="l1">Изделие</legend>

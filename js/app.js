@@ -44,7 +44,7 @@
     const G = chain(T(box.x, box.y, 0), RX(rot[0]), RY(rot[1]), RZ(rot[2]), Sc(s));
     st.sh = Math.max(0, Math.cos(rot[1])) * (1 - x * .5);  st.back = .15 - Math.cos(rot[1]) * 3;   // зажимы видны только с оборота
     const flat = (j) => (_, i) => (at ? at(j * PER[kind] + i) : 1);
-    if (kind === "planka") return st.tubes(G, rows, a, { x, spin: rot[3] || 0, right: !at && innerWidth > 820, at: (j, i) => (at ? at(j * PER.planka + i) : 1) });
+    if (kind === "planka") return st.tubes(G, rows, a, { x, right: !at && innerWidth > 820, at: (j, i) => (at ? at(j * PER.planka + i) : 1) });
     rows.forEach((row, j) => {
       const g = chain(G, T(0, ((n - 1) / 2 - j) * rh + (kind === "kvadrokolodka" ? .12 : 0), j * .02));
       quad ? st.quadro(g, row, a, { x, rings: kind === "kvadrokolodka", at: flat(j) }) : st.kolodka(g, row, a, { x, at: flat(j) });
@@ -94,7 +94,7 @@
       const H = show.clientHeight, tall = innerWidth <= 820 || st.asp < 1, y0 = tall ? (hero.offsetTop + hero.offsetHeight + 14) / H : .1, y1 = (bar.offsetTop - (tall && innerHeight > 640 ? 46 : 0)) / H - .015, mid = st.H * (.5 - (y0 + y1) / 2);
       const box = tall ? { x: 0, y: mid, w: st.W * .86, h: st.H * Math.max(.12, y1 - y0) * .74, max: 1.5 } : { x: st.W * .235, y: mid, w: st.W * .43, h: st.H * (y1 - y0) * .72 };
       const leaving = t < out, s = SCENES[leaving ? prev : cur], a = reduce ? 1 : leaving ? 1 - t / out : clamp((t - out) / 1700);
-      drawProduct(st, s.k, s.ids, a, box, [.1 + my * .25 + spin.pitch, -.24 + (reduce ? 0 : Math.sin(now / 2600) * .06) + mx * .5 + spin.yaw, .1, reduce ? 0 : Math.sin(now / 1900) * .1], null, open);
+      drawProduct(st, s.k, s.ids, a, box, [.1 + my * .25 + spin.pitch, -.24 + (reduce ? 0 : Math.sin(now / 2600) * .06) + mx * .5 + spin.yaw, .1], null, open);
       // один круг показа, потом первый экран успокаивается
       if (auto && t > 6000) { if (++turns >= SCENES.length) auto = false; pick((cur + 1) % SCENES.length); }
       if (!reduce || moving) go();

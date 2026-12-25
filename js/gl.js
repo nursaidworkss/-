@@ -32,12 +32,12 @@
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); v.push(...a, ...b, ...c, ...a, ...c, ...d); }
     return v;
   }
-  // валик вдоль X: длина 1, радиус 1 (v = 0.5 смотрит на зрителя)
+  // планка вдоль X: в сечении полукруг. Лента на выпуклой стороне, сзади плоскость под крепление (v = 0.5 смотрит на зрителя)
   function tube() {
-    return grid(1, 64, (u, v) => { const t = v * 2 * PI, y = -sin(t - PI), z = cos(t - PI); return [u - .5, y, z, 0, y, z, u, v]; });
+    return grid(1, 40, (u, k) => { const v = .25 + k * .5, t = v * 2 * PI, y = -sin(t - PI), z = cos(t - PI); return [u - .5, y, z - .5, 0, y, z, u, v]; });
   }
   function capDisc() {
-    const o = []; for (let i = 0; i < 48; i++) { const a = i / 48 * 2 * PI, b = (i + 1) / 48 * 2 * PI; o.push(0, 0, 0, 1, 0, 0, .5, .5, 0, cos(a), sin(a), 1, 0, 0, .5 + cos(a) * .5, .5, 0, cos(b), sin(b), 1, 0, 0, .5 + cos(b) * .5, .5); } return o;
+const o = [], N = 32; for (let i = 0; i < N; i++) { const a = i / N * PI - PI / 2, b = (i + 1) / N * PI - PI / 2; o.push(0, 0, -.5, 1, 0, 0, .5, .5, 0, sin(a), cos(a) - .5, 1, 0, 0, .5, .5, 0, sin(b), cos(b) - .5, 1, 0, 0, .5, .5); } return o;
   }
   // тело вращения вокруг Z по профилю [r, z]
   function lathe(p, n = 40) {
@@ -143,7 +143,7 @@
       const mesh = (arr) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, off]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, off); }); return { v, n: arr.length / 8 }; };
       const sl = .265, back = [[0, 0], [1, 0], [.48, -1.8], [-.38, -1.38]], front = [[0, 0], [1, 0], [1.36, -1.42], [.48, -1.8]];
       this.m = {
-        tube: mesh(tube()), cap: mesh(capDisc()), quad: mesh(box(1, 1, 0)),
+        tube: mesh(tube()), cap: mesh(capDisc()), flat: mesh(box(1, 2, 0)), quad: mesh(box(1, 1, 0)),
         front: mesh(strip(front, sl, .05, .035)), back: mesh(strip(back, -sl, 0, .035)),
         pad: mesh(pad(1, .78, .16)), rail: mesh(box(1, .17, .06)), post: mesh(box(.12, .9, .05)), tab: mesh(box(.1, .14, .05)),
         ring: mesh(torus(.095, .026)), pin: mesh(lathe([[.001, .02], [.1, .02], [.12, .1], [.18, .12], [.3, .1], [.36, .04], [.37, 0], [.36, -.05], [.001, -.06]])),
@@ -193,17 +193,17 @@
         row.forEach((id, i) => {
           const order = dir < 0 ? i : row.length - 1 - i, t = clamp((a * (1 + (row.length + n) * .09) - order * .09 - j * .09)), e = outExpo(t) * at(j, i);
           const x = (i - (row.length - 1) / 2) + x0 + (1 - e) * dir * -1 * (9 + order * 1.2);
-          k.push({ id, x: x + (i - (row.length - 1) / 2) * q * .34, y, e, spin: (1 - e) * dir * 7 + (o.spin || 0) + q * (i % 2 ? .5 : -.5), z: (1 - e) * 1.4 + q * ((i + j) % 2 ? .55 : -.15), cut: q > .02, last: i === row.length - 1, first: i === 0 });
+          k.push({ id, x: x + (i - (row.length - 1) / 2) * q * .34, y, e, spin: (1 - e) * dir * 7 + (o.spin || 0) + q * (i % 2 ? .25 : -.25), z: (1 - e) * 1.4 + q * ((i + j) % 2 ? .55 : -.15), cut: q > .02, last: i === row.length - 1, first: i === 0 });
         });
         const e = clamp(a * 1.4); this.shadow(G, x0, y, row.length / 2 * e, r * .9, .34, .42 * e);
       });
       k.forEach((s) => {
         const M = chain(G, T(s.x, s.y, s.z), RX(s.spin)), S = Sc(1, r, r);
-        this.draw("tube", mul(M, S), 0, s.id);
+        this.draw("tube", mul(M, S), 0, s.id); this.draw("flat", chain(M, T(0, 0, -r / 2), S), 4, [.05, .05, .062]);
         if (s.first || s.cut || s.e < .999) this.draw("cap", chain(M, T(-.5, 0, 0), S), 4, [.035, .035, .045]);
         if (s.last || s.cut || s.e < .999) this.draw("cap", chain(M, T(.5, 0, 0), S), 4, [.035, .035, .045]);
       });
-      const cw = Math.max(...rows.map((w) => w.length)); if (a > .9) [-1, 1].forEach((d) => this.clutch(G, d * cw * .27, 0, -r - .06 - q * 1.5, clamp((a - .9) * 10)));
+      const cw = Math.max(...rows.map((w) => w.length)); if (a > .9) [-1, 1].forEach((d) => this.clutch(G, d * cw * .27, n % 2 ? 0 : gap / 2, -r / 2 - .06 - q * 1.5, clamp((a - .9) * 10)));
     }
     // зажим с обратной стороны
     clutch(G, x, y, z, k) { k *= clamp(this.back || 0); if (k > .01) this.draw("pin", chain(G, T(x, y, z), RY(PI), Sc(max(.001, .8 * k))), 2, GOLD); }

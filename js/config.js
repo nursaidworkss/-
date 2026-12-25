@@ -17,13 +17,13 @@ window.PLANKA = {
   prices: { planka: 30000, kolodka: 70000, kvadrokolodka: 70000 },
   uzpost: 16000,                 // доставка UzPost, сум
 
-  // Основатель. Блок появится на сайте сам, когда заполнены имя и цитата.
+  // Основатель. Блок появится на сайте сам, когда заполнена цитата. Имя можно вписать позже.
   // Фото положите в assets/ и впишите путь, например "assets/founder.webp"
   founder: {
-    photo: "",
+    photo: "assets/founder.webp",
     name:  { ru: "", uz: "" },
     role:  { ru: "Основатель planka_uz", uz: "planka_uz asoschisi" },
-    quote: { ru: "", uz: "" },
+    quote: { ru: "За каждой лентой стоит чья-то служба. Поэтому мелочей в нашей работе нет.", uz: "Har bir lenta ortida kimningdir xizmati turadi. Shuning uchun ishimizda mayda narsaning o‘zi yo‘q." },
   },
 
   // Настоящие отзывы. Пока список пустой, блока на сайте нет.
